@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import productionManifestFixture from '../../public/assembly-manifest.json';
 import { createAssemblyState, setGlobalExplode } from '../../src/domain/assemblyState';
 import { parseManifest } from '../../src/domain/manifest';
-import { GuidedPartTransforms } from '../../src/viewer/guidedPartTransforms';
+import { GuidedPartTransforms, stagingShift } from '../../src/viewer/guidedPartTransforms';
 
 const manifest = parseManifest(productionManifestFixture);
 
@@ -152,5 +152,127 @@ describe('guided part transforms', () => {
     transforms.apply(createAssemblyState(manifest), new Map([[part.partId, low]]));
 
     expect(low.matrix.elements).toEqual(lowAssembled.elements);
+  });
+});
+
+
+describe('physical extraction, presentation staging and working hinges', () => {
+  it('moves axially through 40% of a guided step, then shares the overview endpoint', () => {
+    const part = manifest.parts.find((value) => value.partId === 'Z50II-05-001')!;
+    const object = new Object3D();
+    const index = new Map([[part.partId, object]]);
+    const transforms = new GuidedPartTransforms(manifest);
+    const state = createAssemblyState(manifest);
+    const release = new Vector3(...part.explodeAxis).multiplyScalar(part.explodeDistance);
+    state.progress[part.partId] = 4 * 0.4 ** 3; // GuidedSequence uses cubic easing.
+    transforms.apply(state, index, 'guided');
+    expect(object.position.distanceTo(release)).toBeLessThan(1e-10);
+    state.progress[part.partId] = 1;
+    transforms.apply(state, index, 'guided');
+    expect(object.position.toArray()).toEqual(part.presentationOffset);
+    transforms.apply(state, index, 'spread');
+    expect(object.position.toArray()).toEqual(part.presentationOffset);
+    transforms.apply(state, index, 'physical');
+    expect(object.position.distanceTo(release)).toBeLessThan(1e-12);
+  });
+
+  it.each(['guided', 'spread'] as const)('keeps the other parts at their %s positions on entering free mode', (layout) => {
+    const fixed = manifest.parts.find((p) => p.partId === 'Z50II-05-001')!;
+    const moved = manifest.parts.find((p) => p.partId === 'Z50II-08-011')!;
+    const a = new Object3D();
+    const b = new Object3D();
+    const index = new Map([[fixed.partId, a], [moved.partId, b]]);
+    const state = setGlobalExplode(createAssemblyState(manifest), 0.72);
+    const transforms = new GuidedPartTransforms(manifest);
+    transforms.apply(state, index, layout);
+    const first = a.matrix.clone();
+    const second = b.matrix.clone();
+    const free = { layout, baseline: { ...state.progress } };
+    transforms.apply(state, index, free);
+    expect(a.matrix.elements).toEqual(first.elements);
+    expect(b.matrix.elements).toEqual(second.elements);
+    state.progress[moved.partId] = 0.41;
+    transforms.apply(state, index, free);
+    expect(a.matrix.elements).toEqual(first.elements);
+    expect(b.position.distanceTo(new Vector3(...moved.explodeAxis)
+      .multiplyScalar(moved.explodeDistance * 0.41))).toBeLessThan(1e-10);
+    state.progress[moved.partId] = 0.72;
+    transforms.apply(state, index, free);
+    expect(b.matrix.elements).toEqual(second.elements);
+  });
+
+  it('cancels only the discontinuity between a packed display and a physical rail', () => {
+    const p = manifest.parts.find(part => part.partId === 'Z50II-08-011')!;
+    const free = { layout: 'spread' as const, baseline: { [p.partId]: 1 } };
+    const physical = new Vector3(...p.explodeAxis).multiplyScalar(p.explodeDistance);
+    const shift = physical.clone().sub(new Vector3(...p.presentationOffset!));
+    expect(stagingShift(p, free, 1, .97)?.distanceTo(shift)).toBeLessThan(1e-10);
+    expect(stagingShift(p, free, .2, 1)?.add(shift).length()).toBeLessThan(1e-10);
+    expect(stagingShift(p, free, .9, .7)).toBeNull();
+    expect(stagingShift(p, free, 1, 1)).toBeNull();
+    expect(stagingShift(p, 'physical', 1, .5)).toBeNull();
+  });
+
+  it('uses the same intermediate clearance point as the Blender staging pass', () => {
+    const id = 'Z50II-02-016';
+    const model = { ...manifest, parts: manifest.parts.map((p) => p.partId === id
+      ? { ...p, presentationPath: [[-0.003, 0.005, 0.043] as const] } : p) };
+    const state = createAssemblyState(model);
+    const root = new Object3D();
+    const index = new Map([[id, root]]);
+    state.progress[id] = 1 - 4 * 0.3 ** 3;
+    new GuidedPartTransforms(model).apply(state, index, 'guided');
+    expect(root.position.distanceTo(new Vector3(-0.003, 0.005, 0.043))).toBeLessThan(1e-10);
+  });
+
+  it('pitches only the three LCD layers around the moved hinge, then docks exactly', () => {
+    const lcd = manifest.articulations!.find((joint) => joint.id === 'lcd')!;
+    const tilt = lcd.swivel!;
+    const axis = new Vector3(...tilt.origin);
+    const pivot = new Vector3(...lcd.origin);
+    const point = axis.clone().sub(pivot).applyAxisAngle(new Vector3(0, 1, 0), -Math.PI).add(pivot);
+    const layer = new Object3D();
+    const elbow = new Object3D();
+    layer.position.copy(axis).add(new Vector3(-.02, 0, -.001));
+    layer.updateMatrix();
+    const before = layer.matrix.clone();
+    const items = new Map([['Z50II-07-004',layer],['Z50II-07-006',elbow]]);
+    const state = createAssemblyState(manifest);
+    const tr = new GuidedPartTransforms(manifest);
+    tr.apply(state,items,'guided',{lcd:1});
+    const arm = elbow.matrix.clone();
+    for (const [pitch, vertical, depth] of [[-90,-1,0],[0,0,1],[90,1,0],[180,0,-1]] as const) {
+      tr.apply(state,items,'guided',{lcd:1,pitch});
+      const offset = new Vector3(.02,.001*vertical,.001*depth);
+      expect(layer.position.distanceTo(point.clone().add(offset))).toBeLessThan(1e-10);
+      expect(elbow.matrix.elements).toEqual(arm.elements);
+    }
+    tr.apply(state,items,'guided',{lcd:0,pitch:180});
+    expect(layer.matrix.elements).toEqual(before.elements);
+  });
+
+  it.each(['lcd', 'flash', 'ports', 'battery'] as const)('rotates %s around the measured axle and returns without drift', (key) => {
+    const hinge = manifest.articulations!.find((a) => a.id === key)!;
+    const axis = new Vector3(...hinge.axis);
+    const origin = new Vector3(...hinge.origin);
+    const object = new Object3D();
+    const parent = new Group();
+    parent.rotation.z = 0.3;
+    parent.add(object);
+    object.position.set(0.02, -0.03, 0.06);
+    object.rotation.y = 0.2;
+    parent.updateMatrixWorld(true);
+    const start = object.matrix.clone();
+    const expected = object.getWorldPosition(new Vector3()).sub(origin)
+      .applyAxisAngle(axis, hinge.angleDeg * Math.PI / 180).add(origin);
+    const index = new Map([[hinge.partIds[0]!, object]]);
+    const transforms = new GuidedPartTransforms(manifest);
+    const state = createAssemblyState(manifest);
+    for (let i = 0; i < 10; i += 1) {
+      transforms.apply(state, index, 'physical', { [key]: 1 });
+      expect(object.getWorldPosition(new Vector3()).distanceTo(expected)).toBeLessThan(1e-12);
+      transforms.apply(state, index);
+      expect(object.matrix.elements).toEqual(start.elements);
+    }
   });
 });

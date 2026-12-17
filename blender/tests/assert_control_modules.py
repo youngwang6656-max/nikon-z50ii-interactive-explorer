@@ -37,12 +37,12 @@ EXPECTED_CONTROL_PARTS = {
         "Z50II-06-001": ("Z50II-06-001_evf_housing", "电子取景器内壳", "EVF housing", 17, (0.0, 1.0, 0.0), 32.0, ("Z50II-02-003", "Z50II-06-003", "Z50II-06-004")),
         "Z50II-06-002": ("Z50II-06-002_evf_display", "电子取景器显示屏", "EVF display", 18, (0.0, -1.0, 0.0), 25.0, ("Z50II-06-001",)),
         "Z50II-06-003": ("Z50II-06-003_evf_eyepiece_lens", "电子取景器目镜", "EVF eyepiece lens", 5, (0.0, 1.0, 0.0), 18.0, ()),
-        "Z50II-06-004": ("Z50II-06-004_diopter_wheel", "屈光度调节轮", "Diopter wheel", 5, (1.0, 0.0, 0.0), 16.0, ()),
+        "Z50II-06-004": ("Z50II-06-004_diopter_wheel", "屈光度调节轮", "Diopter wheel", 5, (-1.0, 0.0, 0.0), 16.0, ("Z50II-02-014",)),
         "Z50II-06-005": ("Z50II-06-005_hot_shoe_rails", "热靴导轨", "Hot-shoe rails", 4, (0.0, 0.0, 1.0), 18.0, ()),
         "Z50II-06-006": ("Z50II-06-006_hot_shoe_contact_plate", "热靴触点板", "Hot-shoe contact plate", 5, (0.0, 0.0, 1.0), 16.0, ("Z50II-06-005",)),
-        "Z50II-06-007": ("Z50II-06-007_flash_outer_head", "内置闪光灯灯头外壳", "Flash outer head", 5, (0.0, 0.0, 1.0), 32.0, ("Z50II-06-008",)),
-        "Z50II-06-008": ("Z50II-06-008_flash_reflector", "闪光灯反光杯", "Flash reflector", 4, (0.0, -1.0, 0.0), 18.0, ()),
-        "Z50II-06-009": ("Z50II-06-009_flash_hinge", "闪光灯铰链", "Flash hinge", 6, (0.0, 0.0, 1.0), 24.0, ("Z50II-06-007",)),
+        "Z50II-06-007": ("Z50II-06-007_flash_outer_head", "内置闪光灯灯头外壳", "Flash outer head", 4, (0.0, 0.0, 1.0), 32.0, ()),
+        "Z50II-06-008": ("Z50II-06-008_flash_reflector", "闪光灯反光杯", "Flash reflector", 5, (0.0, 0.0, 1.0), 18.0, ("Z50II-06-007",)),
+        "Z50II-06-009": ("Z50II-06-009_flash_hinge", "闪光灯铰链", "Flash hinge", 6, (0.0, 0.0, 1.0), 24.0, ("Z50II-06-007", "Z50II-06-008")),
         "Z50II-06-010": ("Z50II-06-010_top_control_pcb", "顶部控制电路板", "Top-control PCB", 22, (0.0, 0.0, 1.0), 26.0, ("Z50II-02-003", "Z50II-08-007")),
     },
     "07_rear_lcd_controls": {
@@ -60,10 +60,10 @@ EXPECTED_CONTROL_PARTS = {
         "Z50II-07-012": ("Z50II-07-012_ok_button", "OK确认按钮", "OK button", 3, (0.0, 1.0, 0.0), 16.0, ()),
     },
     "08_io_flex_fasteners": {
-        "Z50II-08-001": ("Z50II-08-001_usb_c_port", "USB Type-C接口", "USB Type-C port", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-008", "Z50II-08-010")),
-        "Z50II-08-002": ("Z50II-08-002_micro_hdmi_port", "Type-D HDMI接口", "Type-D HDMI port", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-008", "Z50II-08-010")),
-        "Z50II-08-003": ("Z50II-08-003_microphone_jack", "3.5毫米麦克风接口", "3.5 mm microphone jack", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-009", "Z50II-08-010")),
-        "Z50II-08-004": ("Z50II-08-004_output_remote_jack", "3.5毫米输出／遥控接口", "3.5 mm output/remote jack", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-009", "Z50II-08-010")),
+        "Z50II-08-001": ("Z50II-08-001_usb_c_port", "USB Type-C接口", "USB Type-C port", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-009", "Z50II-08-010")),
+        "Z50II-08-002": ("Z50II-08-002_micro_hdmi_port", "Type-D HDMI接口", "Type-D HDMI port", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-009", "Z50II-08-010")),
+        "Z50II-08-003": ("Z50II-08-003_microphone_jack", "3.5毫米麦克风接口", "3.5 mm microphone jack", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-008", "Z50II-08-010")),
+        "Z50II-08-004": ("Z50II-08-004_output_remote_jack", "3.5毫米输出／遥控接口", "3.5 mm output/remote jack", 21, (1.0, 0.0, 0.0), 22.0, ("Z50II-02-005", "Z50II-02-008", "Z50II-08-010")),
         "Z50II-08-005": ("Z50II-08-005_io_daughterboard", "接口子板", "I/O daughterboard", 22, (1.0, 0.0, 0.0), 30.0, ("Z50II-08-001", "Z50II-08-002", "Z50II-08-003", "Z50II-08-004", "Z50II-08-010")),
         "Z50II-08-006": ("Z50II-08-006_wifi_bluetooth_antenna", "Wi-Fi／Bluetooth天线", "Wi-Fi/Bluetooth antenna", 20, (0.0, 1.0, 0.0), 22.0, ("Z50II-07-001", "Z50II-08-008")),
         "Z50II-08-007": ("Z50II-08-007_top_flex_cable", "顶部控制排线", "Top-control flex cable", 19, (0.0, 1.0, 0.0), 24.0, ("Z50II-02-001", "Z50II-02-003", "Z50II-08-018")),
@@ -154,7 +154,7 @@ lcd_origins = [Vector(obj["pivotOriginMm"]) for obj in lcd_hinge_parts]
 assert max((origin - lcd_origins[0]).length for origin in lcd_origins[1:]) < 1.0e-9
 assert all(tuple(obj["pivotAxis"]) == (0.0, 0.0, 1.0) for obj in lcd_hinge_parts)
 assert all((obj.matrix_world.translation * 1000.0 - lcd_origins[0]).length < 1.0e-5 for obj in lcd_hinge_parts)
-assert parts["Z50II-07-007"]["openAngleDeg"] == -105.0
+assert parts["Z50II-07-007"]["openAngleDeg"] == -180.0
 
 lcd_pivot_node = bpy.data.objects.get("Z50II_LCD_SCREEN_PIVOT")
 assert lcd_pivot_node is not None and lcd_pivot_node.type == "EMPTY"
@@ -168,7 +168,12 @@ moving_lcd_ids = {
 }
 for part_id in moving_lcd_ids:
     moving = parts[part_id]
-    assert moving.parent == lcd_pivot_node, part_id
+    if part_id == "Z50II-07-006":
+        assert moving.parent == lcd_pivot_node
+    else:
+        assert moving.parent.name == "Z50II_LCD_TILT_PIVOT"
+        assert moving.parent.parent == lcd_pivot_node
+        assert tuple(moving.parent["pivotAxis"]) == (1,0,0)
     assert moving["pivotObject"] == lcd_pivot_node.name
     assert moving["motionGroupId"] == "rear-lcd-screen"
     assert moving["kinematicRole"] == "moving"
@@ -193,9 +198,9 @@ assert len(connector_types) == 4
 for part_id in connector_ids:
     center = Vector(parts[part_id]["openingCenterMm"])
     assert abs(center.x - 55.2) <= 0.1 and 10.0 <= center.y <= 22.0
-for part_id in ("Z50II-08-001", "Z50II-08-002"):
-    assert 3.0 <= parts[part_id]["openingCenterMm"][2] <= 17.0
 for part_id in ("Z50II-08-003", "Z50II-08-004"):
+    assert 3.0 <= parts[part_id]["openingCenterMm"][2] <= 17.0
+for part_id in ("Z50II-08-001", "Z50II-08-002"):
     assert -18.0 <= parts[part_id]["openingCenterMm"][2] <= -3.0
 assert parts["Z50II-08-001"].dimensions != parts["Z50II-08-002"].dimensions
 assert parts["Z50II-08-003"]["openingDiameterMm"] == 3.5
@@ -372,13 +377,13 @@ assert not unexpected_intersections, f"Task-7 selectable-root interpenetration: 
 # motion group swings rearward around Z. Its annular moving knuckle remains
 # surface-clear of both the stationary knuckles and the solid pivot pin.
 lcd_pivot_m = Vector(parts["Z50II-07-007"]["pivotOriginMm"]) / 1000.0
-assert parts["Z50II-07-007"]["openAngleDeg"] == -105.0
+assert parts["Z50II-07-007"]["openAngleDeg"] == -180.0
 stationary_lcd_ids = sorted(set(parts) - moving_lcd_ids)
 stationary_lcd_bvhs = {
     part_id: transformed_root_bvh(parts[part_id]) for part_id in stationary_lcd_ids
 }
 lcd_sweep_failures = {}
-for angle in range(-1, -106, -1):
+for angle in range(-1, -181, -1):
     transform = Matrix.Translation(lcd_pivot_m) @ Matrix.Rotation(radians(angle), 4, "Z") @ Matrix.Translation(-lcd_pivot_m)
     overlaps = []
     for moving_id in sorted(moving_lcd_ids):
@@ -389,7 +394,7 @@ for angle in range(-1, -106, -1):
     if overlaps:
         lcd_sweep_failures[angle] = overlaps
 assert not lcd_sweep_failures, lcd_sweep_failures
-print("LCD kinematic sweep passed: angles=-1..-105, increment_deg=1, exemptions=0")
+print("LCD kinematic sweep passed: angles=-1..-180, increment_deg=1, exemptions=0")
 
 flash_pivot_m = Vector(flash_head["pivotOriginMm"]) / 1000.0
 top_shell_bvh = transformed_root_bvh(parts["Z50II-02-003"])

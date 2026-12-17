@@ -12,6 +12,7 @@ import sys
 from typing import Any, Iterable, Iterator
 
 import bpy
+from mathutils import Vector
 
 
 BLENDER_ROOT = Path(__file__).resolve().parent
@@ -21,6 +22,8 @@ if str(BLENDER_ROOT) not in sys.path:
 
 from validate_scene import validate_scene
 from z50ii.constants import MM, MODULE_COLLECTIONS
+from z50ii.shutter import manifest as shutter_manifest
+from z50ii.presentation import STEP_TITLES, STEP_TITLES_EN, articulation_manifest, waypoints
 
 
 MODEL_ROOT = ROOT / "public" / "assets" / "models"
@@ -164,6 +167,8 @@ def temporary_module_scene(
             if source.type not in {"MESH", "EMPTY"}:
                 raise TypeError(f"unsupported module object type {source.type}: {source.name}")
             duplicate = source.copy()
+            duplicate.animation_data_clear()
+            duplicate["_sourceObjectName"] = source.name
             duplicates.append(duplicate)
             if source.type == "MESH" and source.data is not None:
                 duplicate.data = source.data.copy()
@@ -264,12 +269,20 @@ def write_glb(path: Path, document: dict[str, Any], binary: bytes) -> None:
 
 def externalize_shared_textures(path: Path) -> dict[str, int]:
     document, binary = read_glb(path)
+    # Blender interprets trailing decimal coordinates in names as numeric
+    # suffixes when copying. Restore original names after export, including
+    # modules without textures, before serializing the final binary.
+    for node in document.get("nodes", []):
+        source_name = node.get("extras", {}).pop("_sourceObjectName", None)
+        if source_name:
+            node["name"] = source_name
     image_views = {
         int(image["bufferView"])
         for image in document.get("images", [])
         if "bufferView" in image
     }
     if not image_views:
+        write_glb(path, document, binary)
         return {"imageReferences": len(document.get("images", [])), "externalImageBytes": 0}
 
     old_views = document["bufferViews"]
@@ -372,8 +385,20 @@ def part_manifest(obj: bpy.types.Object) -> dict[str, Any]:
         "step": int(obj["step"]),
         "explodeAxis": blender_axis_to_gltf(obj["explodeAxis"]),
         "explodeDistance": millimeters_to_meters(authored_distance_mm),
+        "presentationOffset": blender_axis_to_gltf(obj["presentationOffset"]),
+        "presentationPath": [blender_axis_to_gltf(p) for p in waypoints(obj["partId"])],
         "dependsOn": [str(value) for value in obj["dependsOn"]],
         "isReferenceGeometry": bool(obj["isReferenceGeometry"]),
+    }
+
+
+def screen_swivel():
+    tilt = bpy.data.objects["Z50II_LCD_TILT_PIVOT"]
+    return {
+        "origin": blender_axis_to_gltf(Vector(tilt["pivotOriginMm"]) * .001),
+        "axis": blender_axis_to_gltf(tilt["pivotAxis"]),
+        "rangeDeg": list(tilt["rangeDeg"]),
+        "partIds": sorted(obj["partId"] for obj in tilt.children if obj.get("partId")),
     }
 
 
@@ -406,8 +431,8 @@ def build_manifest() -> dict[str, Any]:
         steps.append(
             {
                 "step": step_number,
-                "titleZh": f"拆卸：{focus['nameZh']}",
-                "titleEn": f"Remove {focus['nameEn']}",
+                "titleZh": STEP_TITLES[step_number - 1],
+                "titleEn": STEP_TITLES_EN[step_number - 1],
                 "partIds": [part["partId"] for part in step_parts],
                 "cameraPreset": CAMERA_PRESETS[focus["moduleId"]],
             }
@@ -425,6 +450,13 @@ def build_manifest() -> dict[str, Any]:
         "modules": modules,
         "parts": parts,
         "steps": steps,
+        "shutterStudy": shutter_manifest(),
+        "articulations": [
+            {"id": key, "origin": blender_axis_to_gltf(origin), "axis": blender_axis_to_gltf(axis),
+             "angleDeg": angle, "partIds": ["Z50II-" + p for p in members],
+             **({"swivel": screen_swivel()} if key == "lcd" else {})}
+            for key, origin, axis, angle, members in articulation_manifest()
+        ],
     }
 
 

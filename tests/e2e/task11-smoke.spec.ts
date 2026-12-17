@@ -9,7 +9,7 @@ test('selection, search, display commands, pointer gestures, and responsive insp
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/');
-  await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
 
   const search = page.getByLabel('搜索相机部件');
   await search.fill('传感器');
@@ -66,7 +66,7 @@ test('selection, search, display commands, pointer gestures, and responsive insp
 
   await isolate.click();
   await expect(isolate).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('load-all-modules').click();
+  await expect(page.getByTestId('load-all-modules')).toBeDisabled();
   await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await expect(page.locator('.module-status')).toHaveText(Array(8).fill('已加载'));
   await expect(isolate).toHaveAttribute('aria-pressed', 'true');
@@ -79,7 +79,7 @@ test('selection, search, display commands, pointer gestures, and responsive insp
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await page.getByLabel('搜索相机部件').fill('传感器');
   await page.getByTestId('part-Z50II-03-009').click();
   await expect(page.getByTestId('part-name-zh')).toBeVisible({ timeout: 30_000 });

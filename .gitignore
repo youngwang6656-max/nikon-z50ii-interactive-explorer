@@ -11,3 +11,11 @@ test-results/
 playwright-report/
 runtime-results/
 release/Z50II-Explorer/
+artifacts/renders/*-preview.png
+artifacts/renders/*-hires.png
+release/Z50II-Offline.html
+artifacts/renders/parts/
+artifacts/renders/modules/
+artifacts/renders/anchors.json
+output/pdf/
+tmp/pdfs/

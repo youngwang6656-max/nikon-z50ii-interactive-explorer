@@ -120,6 +120,7 @@ def load_master_contract() -> tuple[
     dict[str, tuple[float, float, float]],
     dict[str, dict[tuple[str, str, tuple[str, ...]], int]],
     set[str],
+    dict[str, set[str]],
 ]:
     assert MASTER_BLEND.is_file(), f"missing master scene: {MASTER_BLEND}"
     bpy.ops.wm.open_mainfile(filepath=str(MASTER_BLEND), load_ui=False)
@@ -137,12 +138,14 @@ def load_master_contract() -> tuple[
             "step": int(obj["step"]),
             "explodeAxis": blender_axis_to_gltf(obj["explodeAxis"]),
             "explodeDistance": round(float(obj["explodeDistance"]), 6),
+            "presentationOffset": blender_axis_to_gltf(obj["presentationOffset"]),
             "dependsOn": [str(value) for value in obj["dependsOn"]],
         }
         origins[part_id] = tuple(round(float(value), 6) for value in obj.matrix_world.translation)
 
     owned_meshes = {module_id: {} for module_id in MODULE_IDS}
     decal_labels: set[str] = set()
+    markings = {module_id: set() for module_id in MODULE_IDS}
     for obj in bpy.data.objects:
         if obj.type != "MESH":
             continue
@@ -155,8 +158,9 @@ def load_master_contract() -> tuple[
         owned_meshes[module_id][signature] = source_triangle_count(obj)
         if obj.get("decalLabel"):
             decal_labels.add(str(obj["decalLabel"]))
+            markings[module_id].add(str(obj["decalLabel"]))
     assert len(decal_labels) == 10, f"expected ten authored decal labels, found {sorted(decal_labels)}"
-    return catalog, origins, owned_meshes, decal_labels
+    return catalog, origins, owned_meshes, decal_labels, markings
 
 
 def reset_scene() -> None:
@@ -254,7 +258,7 @@ def assert_packed_binary_has_no_orphans(document: dict[str, Any], path: Path) ->
     )
 
 
-catalog, master_origins, expected_meshes, expected_decal_labels = load_master_contract()
+catalog, master_origins, expected_meshes, expected_decal_labels, markings = load_master_contract()
 assert blender_axis_to_gltf((1.0, 0.0, 0.0)) == [1.0, 0.0, -0.0]
 assert blender_axis_to_gltf((0.0, 1.0, 0.0)) == [0.0, 0.0, -1.0]
 assert blender_axis_to_gltf((0.0, 0.0, 1.0)) == [0.0, 1.0, -0.0]
@@ -270,7 +274,7 @@ assert actual_exports == sorted(expected_exports), "model directory must contain
 assert MANIFEST_PATH.is_file(), f"missing assembly manifest: {MANIFEST_PATH.relative_to(ROOT)}"
 
 serialized_decal_labels: set[str] = set()
-for decal_module_id in ("02_outer_shell_controls", "03_mount_shutter_sensor", "07_rear_lcd_controls"):
+for decal_module_id in MODULE_IDS:
     decal_document = glb_json(
         ROOT / "public" / "assets" / "models" / "high" / f"{decal_module_id}.glb"
     )
@@ -307,9 +311,17 @@ for module in modules:
 
 manifest_by_id = {part["partId"]: part for part in parts}
 assert set(manifest_by_id) == set(catalog)
+assert {a["id"]:a["angleDeg"] for a in manifest["articulations"]} == {"lcd":-180, "flash":-72, "ports":-110, "battery":-96}
+tilt = next(a["swivel"] for a in manifest["articulations"] if a["id"] == "lcd")
+assert tilt["axis"] == [1,0,0] and tilt["rangeDeg"] == [-90,180]
+assert set(tilt["partIds"]) == {"Z50II-07-002", "Z50II-07-003", "Z50II-07-004"}
+for joint in manifest["articulations"]:
+    assert set(joint["partIds"]) <= set(catalog)
+    assert abs(math.hypot(*joint["axis"])-1)<1e-6
+    assert len(joint["origin"])==3 and all(abs(x)<.10 for x in joint["origin"])
 for part_id, expected in catalog.items():
     part = manifest_by_id[part_id]
-    for key in ("moduleId", "parentId", "step", "explodeAxis", "explodeDistance", "dependsOn"):
+    for key in ("moduleId", "parentId", "step", "explodeAxis", "explodeDistance", "presentationOffset", "dependsOn"):
         assert part[key] == expected[key], f"{part_id} has wrong {key}: {part[key]} != {expected[key]}"
     assert math.isclose(math.dist(part["explodeAxis"], (0.0, 0.0, 0.0)), 1.0, abs_tol=1e-5)
     for dependency in part["dependsOn"]:
@@ -339,6 +351,10 @@ for quality in QUALITY_LEVELS:
         assert primitives and all(
             "KHR_draco_mesh_compression" in primitive.get("extensions", {}) for primitive in primitives
         ), f"not every mesh primitive is Draco-compressed: {glb_path}"
+        if module_id == '03_mount_shutter_sensor':
+            blades = [n["extras"]["bladeIndex"] for n in document["nodes"] if "bladeIndex" in n.get("extras", {})]
+            assert sorted(blades) == sorted(list(range(7))*2)
+            assert sum("followerIndex" in n.get("extras", {}) for n in document["nodes"]) == 20
         actual_meshes, decal_labels = serialized_meshes(document)
         assert set(actual_meshes) == set(expected_meshes[module_id]), (
             f"{quality}/{module_id}.glb owned mesh/material signatures differ: "
@@ -356,13 +372,7 @@ for quality in QUALITY_LEVELS:
                 f"{triangle_differences}"
             )
         serialized_by_quality[quality][module_id] = actual_meshes
-        if module_id in {"02_outer_shell_controls", "03_mount_shutter_sensor", "07_rear_lcd_controls"}:
-            expected_module_labels = {
-                signature[0].removeprefix("Z50II_Decal_")
-                for signature in expected_meshes[module_id]
-                if signature[0].startswith("Z50II_Decal_")
-            }
-            assert decal_labels == expected_module_labels
+        assert decal_labels == markings[module_id], (module_id, decal_labels, markings[module_id])
 
         for image_record in document.get("images", []):
             assert "bufferView" not in image_record, f"embedded image remains in {glb_path}"
@@ -404,7 +414,7 @@ for quality in QUALITY_LEVELS:
                 f"{actual_origin} != {master_origins[part_id]}"
             )
 
-assert expected_decal_labels == {"Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "SENSOR"}
+assert expected_decal_labels == {"Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "AUDIO"}
 assert len(referenced_images) > len(set(referenced_images)), "module textures were not shared across GLBs"
 assert all(path.parent == ROOT / "public" / "assets" / "textures" for path in set(referenced_images))
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedBy": "tests/e2e/task15-performance.spec.ts",
-  "measuredAt": "2026-08-31T17:37:58.513Z",
+  "measuredAt": "2026-12-17T08:53:40.878Z",
   "methodology": {
     "viewport": {
       "width": 1920,
@@ -12,8 +12,8 @@
     "repetitions": 3,
     "cacheStates": "Run 1 uses the fresh Playwright browser context HTTP cache (cold); runs 2-3 reload in the same context (warm). The preview server and operating-system file cache may already be warm.",
     "summaryStatistic": "Median of three per-run values, except minimumFullExplosionFps is the minimum observed across all three runs",
-    "initialLoadDefinition": "Navigation start until both preload modules report ready",
-    "allModulesLoadDefinition": "Load-all activation until all eight modules report ready",
+    "initialLoadDefinition": "Navigation start until both priority modules report ready",
+    "allModulesLoadDefinition": "Navigation start until all eight modules are automatically loaded and framed",
     "orbitDefinition": "Median requestAnimationFrame FPS during an active primary-button orbit, gated to frames no more than 100 ms after the latest pointer move; 180 pointer moves use a 10 ms minimum pacing delay across the measured interval, actual input duration is recorded, and post-input stationary frames are excluded",
     "fullExplosionDefinition": "Minimum requestAnimationFrame FPS while advancing the full-explosion slider across 90 frames",
     "regressionFloors": {
@@ -26,7 +26,7 @@
   "results": [
     {
       "browser": "Chrome",
-      "browserVersion": "152.0.7977.64",
+      "browserVersion": "159.0.8154.59",
       "gpuRenderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "gpuRendererUnavailableReason": null,
       "viewport": {
@@ -34,53 +34,53 @@
         "height": 1080
       },
       "profile": "high",
-      "triangles": 223099,
-      "textureBytes": 314573568,
+      "triangles": 692551,
+      "textureBytes": 80084992,
       "textureBytesUnavailableReason": null,
       "repetitions": 3,
       "runs": [
         {
           "repetition": 1,
           "cacheState": "cold",
-          "initialLoadMs": 1140.629,
-          "allModulesLoadMs": 572.881,
-          "medianOrbitFps": 30.03,
-          "orbitMovementFrames": 367,
+          "initialLoadMs": 1293.768,
+          "allModulesLoadMs": 1313.886,
+          "medianOrbitFps": 120.482,
+          "orbitMovementFrames": 730,
           "orbitPointerMoves": 180,
-          "orbitInputDurationMs": 12024.8,
-          "minimumFullExplosionFps": 23.981
+          "orbitInputDurationMs": 6051.6,
+          "minimumFullExplosionFps": 59.524
         },
         {
           "repetition": 2,
           "cacheState": "warm",
-          "initialLoadMs": 1323.766,
-          "allModulesLoadMs": 1519.178,
-          "medianOrbitFps": 30.03,
-          "orbitMovementFrames": 375,
+          "initialLoadMs": 1379.339,
+          "allModulesLoadMs": 1396.969,
+          "medianOrbitFps": 120.482,
+          "orbitMovementFrames": 701,
           "orbitPointerMoves": 180,
-          "orbitInputDurationMs": 12159.9,
-          "minimumFullExplosionFps": 23.981
+          "orbitInputDurationMs": 5816.6,
+          "minimumFullExplosionFps": 59.524
         },
         {
           "repetition": 3,
           "cacheState": "warm",
-          "initialLoadMs": 1234.495,
-          "allModulesLoadMs": 891.627,
-          "medianOrbitFps": 30.03,
-          "orbitMovementFrames": 371,
+          "initialLoadMs": 1388.654,
+          "allModulesLoadMs": 1411.787,
+          "medianOrbitFps": 120.482,
+          "orbitMovementFrames": 738,
           "orbitPointerMoves": 180,
-          "orbitInputDurationMs": 12553.9,
-          "minimumFullExplosionFps": 23.923
+          "orbitInputDurationMs": 6116.9,
+          "minimumFullExplosionFps": 39.683
         }
       ],
-      "initialLoadMs": 1234.495,
-      "allModulesLoadMs": 891.627,
-      "medianOrbitFps": 30.03,
-      "minimumFullExplosionFps": 23.923
+      "initialLoadMs": 1379.339,
+      "allModulesLoadMs": 1396.969,
+      "medianOrbitFps": 120.482,
+      "minimumFullExplosionFps": 39.683
     },
     {
       "browser": "Edge",
-      "browserVersion": "151.0.4129.107",
+      "browserVersion": "159.0.4402.55",
       "gpuRenderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "gpuRendererUnavailableReason": null,
       "viewport": {
@@ -88,49 +88,49 @@
         "height": 1080
       },
       "profile": "high",
-      "triangles": 223099,
-      "textureBytes": 314573568,
+      "triangles": 692551,
+      "textureBytes": 80084992,
       "textureBytesUnavailableReason": null,
       "repetitions": 3,
       "runs": [
         {
           "repetition": 1,
           "cacheState": "cold",
-          "initialLoadMs": 878.948,
-          "allModulesLoadMs": 1015.245,
-          "medianOrbitFps": 40,
-          "orbitMovementFrames": 594,
+          "initialLoadMs": 1121.448,
+          "allModulesLoadMs": 1135.643,
+          "medianOrbitFps": 120.482,
+          "orbitMovementFrames": 694,
           "orbitPointerMoves": 180,
-          "orbitInputDurationMs": 12974.1,
-          "minimumFullExplosionFps": 29.94
+          "orbitInputDurationMs": 5758.3,
+          "minimumFullExplosionFps": 59.524
         },
         {
           "repetition": 2,
           "cacheState": "warm",
-          "initialLoadMs": 1029.418,
-          "allModulesLoadMs": 1083.008,
-          "medianOrbitFps": 59.88,
-          "orbitMovementFrames": 624,
+          "initialLoadMs": 1331.611,
+          "allModulesLoadMs": 1349.927,
+          "medianOrbitFps": 120.482,
+          "orbitMovementFrames": 687,
           "orbitPointerMoves": 180,
-          "orbitInputDurationMs": 12141.2,
-          "minimumFullExplosionFps": 29.94
+          "orbitInputDurationMs": 5700,
+          "minimumFullExplosionFps": 59.524
         },
         {
           "repetition": 3,
           "cacheState": "warm",
-          "initialLoadMs": 1015.124,
-          "allModulesLoadMs": 1295.007,
-          "medianOrbitFps": 59.88,
-          "orbitMovementFrames": 604,
+          "initialLoadMs": 1374.724,
+          "allModulesLoadMs": 1390.751,
+          "medianOrbitFps": 120.482,
+          "orbitMovementFrames": 702,
           "orbitPointerMoves": 180,
-          "orbitInputDurationMs": 11899.1,
-          "minimumFullExplosionFps": 29.94
+          "orbitInputDurationMs": 5825,
+          "minimumFullExplosionFps": 59.524
         }
       ],
-      "initialLoadMs": 1015.124,
-      "allModulesLoadMs": 1083.008,
-      "medianOrbitFps": 59.88,
-      "minimumFullExplosionFps": 29.94
+      "initialLoadMs": 1331.611,
+      "allModulesLoadMs": 1349.927,
+      "medianOrbitFps": 120.482,
+      "minimumFullExplosionFps": 59.524
     }
   ]
 }

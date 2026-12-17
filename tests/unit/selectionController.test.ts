@@ -1,9 +1,12 @@
 import {
+  BoxGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
   Object3D,
   PerspectiveCamera,
+  Plane,
+  Vector3,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -72,6 +75,42 @@ function part(partId: string): { root: Group; mesh: Mesh } {
 }
 
 describe('SelectionController', () => {
+  it('picks the surface behind the clipped half of a shell', () => {
+    const assemblyRoot = new Group();
+    const outside = part('case');
+    const inside = part('chip');
+    assemblyRoot.add(outside.root, inside.root);
+    (outside.mesh.material as MeshBasicMaterial).clippingPlanes = [new Plane(new Vector3(1, 0, 0), 0)];
+    const controller = new SelectionController({
+      canvas: canvasStub(), camera: new PerspectiveCamera(), assemblyRoot,
+      partIndex: new Map([['case', outside.root], ['chip', inside.root]]),
+      outlinePass: { selectedObjects: [] },
+      intersect: () => [
+        { object: outside.mesh, distance: 1, point: new Vector3(-1, 0, 0) },
+        { object: inside.mesh, distance: 2, point: new Vector3(1, 0, 0) },
+      ],
+    });
+    expect(controller.pick(74, 61)).toBe('chip');
+    controller.dispose();
+  });
+  it('frames a rear fastener from the outside with a usable projected drag axis', () => {
+    const camera = new PerspectiveCamera(27, 1, .001, 2);
+    camera.position.set(.11, .09, .26);
+    const item = new Mesh(new BoxGeometry(.003, .003, .006));
+    item.position.set(-.048, .0345, -.033);
+    const assemblyRoot = new Group();
+    assemblyRoot.add(item);
+    const controller = new SelectionController({
+      canvas: canvasStub(), camera, assemblyRoot, partIndex: new Map([['rear', item]]),
+      outlinePass: { selectedObjects: [] },
+    });
+    expect(controller.focus('rear', [0, 0, -1])).toBe(true);
+    const view = camera.position.clone().sub(item.position).normalize();
+    expect(view.z).toBeLessThan(-.82);
+    expect(view.z).toBeGreaterThan(-.975);
+    controller.dispose();
+  });
+
   it('picks the first visible loaded mesh and resolves its nearest part ancestor', () => {
     const assemblyRoot = new Group();
     const outer = part('outer');

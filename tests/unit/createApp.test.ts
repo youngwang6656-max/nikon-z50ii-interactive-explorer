@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   BufferGeometry,
   EventDispatcher,
   Group,
@@ -63,6 +64,8 @@ function canvasStub(): HTMLCanvasElement {
 
 function fakeViewer(): Viewer {
   return {
+    assemblyRoot: new Group(),
+    fitAssembly: vi.fn(),
     addModule: vi.fn(),
     removeModule: vi.fn(),
     resize: vi.fn(),
@@ -97,6 +100,89 @@ function trackedScene(): {
 }
 
 describe('createApp lifecycle', () => {
+  it('requests the priority modules first and reveals the entire fitted assembly automatically', async () => {
+    const manifest = parseManifest({
+      ...fixture,
+      modules: fixture.modules.map((module, index) => ({ ...module, preload: index === 1 })),
+    });
+    const shell = fakeShell();
+    const viewer = fakeViewer();
+    const fetcher = vi.fn(async (url: string) => {
+      const scene = new Group();
+      const part = new Group();
+      part.userData.partId = url.endsWith('01.glb') ? 'Z50II-01-001' : 'Z50II-02-001';
+      scene.add(part);
+      return { scene };
+    });
+    const app = await createApp({} as HTMLElement, {
+      loadManifest: async () => manifest,
+      mountShell: () => shell,
+      createViewer: () => viewer,
+      createModuleLoader: () => new ModuleLoader(manifest, fetcher),
+    });
+    expect(viewer.assemblyRoot.visible).toBe(false);
+    await app.preloadReady;
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      'assets/models/high/02.glb',
+      'assets/models/high/01.glb',
+    ]);
+    expect(viewer.addModule).toHaveBeenCalledTimes(2);
+    expect(viewer.assemblyRoot.visible).toBe(true);
+    expect(viewer.fitAssembly).toHaveBeenCalledOnce();
+    expect(Number(shell.root.dataset.allModulesLoadMs)).toBeGreaterThanOrEqual(0);
+    app.dispose();
+  });
+
+  it('reveals the usable modules when another initial request fails', async () => {
+    const manifest = parseManifest(fixture);
+    const shell = fakeShell();
+    const viewer = fakeViewer();
+    const app = await createApp({} as HTMLElement, {
+      loadManifest: async () => manifest,
+      mountShell: () => shell,
+      createViewer: () => viewer,
+      createModuleLoader: () => new ModuleLoader(manifest, async (url) => {
+        if (url.endsWith('02.glb')) throw new Error('missing cover');
+        return trackedScene();
+      }),
+    });
+    await app.preloadReady;
+    expect(viewer.assemblyRoot.visible).toBe(true);
+    expect(viewer.addModule).toHaveBeenCalledOnce();
+    expect(viewer.fitAssembly).toHaveBeenCalledOnce();
+    expect(shell.setModuleStatus).toHaveBeenCalledWith('02_outer_shell_controls', 'failed', 'missing cover');
+    app.dispose();
+  });
+
+  it('applies a quality change requested while the initial modules are still in flight', async () => {
+    const manifest = parseManifest(fixture);
+    const viewer = fakeViewer();
+    let releaseHigh!: () => void;
+    const delay = new Promise<void>((resolve) => { releaseHigh = resolve; });
+    const app = await createApp({} as HTMLElement, {
+      loadManifest: async () => manifest,
+      mountShell: () => fakeShell(),
+      createViewer: () => viewer,
+      createModuleLoader: () => new ModuleLoader(manifest, async (url) => {
+        if (url.includes('/high/')) await delay;
+        const scene = new Group();
+        const part = new Group();
+        part.userData.partId = url.endsWith('01.glb') ? 'Z50II-01-001' : 'Z50II-02-001';
+        scene.add(part);
+        return { scene };
+      }),
+    });
+    app.qualityController.setMode('low');
+    releaseHigh();
+    await app.preloadReady;
+    await vi.waitFor(() => {
+      for (const { moduleId } of manifest.modules) {
+        expect(viewer.addModule).toHaveBeenCalledWith(expect.objectContaining({ moduleId, quality: 'low' }));
+      }
+    });
+    app.dispose();
+  });
+
   it('recomputes the unchanged selected outline after visibility reset', () => {
     const partId = 'Z50II-01-001';
     const assemblyRoot = new Group();
@@ -139,10 +225,11 @@ describe('createApp lifecycle', () => {
     let resolveFetch: ((value: { scene: Object3D }) => void) | undefined;
     const loader = new ModuleLoader(
       manifest,
-      () =>
-        new Promise<{ scene: Object3D }>((resolve) => {
+      (url) => url.endsWith('01.glb')
+        ? new Promise<{ scene: Object3D }>((resolve) => {
           resolveFetch = resolve;
-        }),
+        })
+        : Promise.reject(new Error('missing cover')),
     );
     const shell = fakeShell();
     const viewer = fakeViewer();
@@ -161,6 +248,7 @@ describe('createApp lifecycle', () => {
     app.dispose();
 
     expect(viewer.addModule).not.toHaveBeenCalled();
+    expect(viewer.fitAssembly).not.toHaveBeenCalled();
     expect(scene.parent).toBeNull();
     expect(counts).toEqual({ geometry: 1, material: 1, texture: 1 });
     expect(viewer.dispose).toHaveBeenCalledTimes(1);
@@ -188,7 +276,7 @@ describe('createApp lifecycle', () => {
       },
       createModuleLoader: () =>
         new ModuleLoader(manifest, async () => {
-          throw new Error('no preload expected');
+          throw new Error('unavailable during teardown');
         }),
     };
 
@@ -212,7 +300,7 @@ describe('createApp lifecycle', () => {
     });
     const shell = fakeShell();
     Object.defineProperty(shell, 'timelinePanel', { value: {} as HTMLElement });
-    const part = new Object3D();
+    const part = new Mesh(new BoxGeometry(0.01, 0.01, 0.01));
     part.position.set(0.01, 0.02, 0.03);
     part.updateMatrix();
     const assembledMatrix = part.matrix.clone();
@@ -289,6 +377,22 @@ describe('createApp lifecycle', () => {
     callbacks!.onTogglePlay();
     callbacks!.onSeek(0);
     expect(part.matrix.elements).toEqual(assembledMatrix.elements);
+    const settledPublications = vi.mocked(timeline.render).mock.calls.length;
+    frameCallback!(300);
+    frameCallback!(900);
+    expect(timeline.render).toHaveBeenCalledTimes(settledPublications);
+    expect(shell.root.dataset.cameraTweenActive).toBe('false');
+    // The framing must be calculated from the new positions, after seeking.
+    expect(controls.target.z).toBeCloseTo(part.position.z, 8);
+    const opening = new Vector3(0.094, 0.074, 0.205).normalize();
+    expect(camera.position.clone().sub(controls.target).normalize().dot(opening)).toBeCloseTo(1, 8);
+
+    const fitCount = vi.mocked(viewer.fitAssembly!).mock.calls.length;
+    callbacks!.onSeek(0.12);
+    expect(viewer.fitAssembly).toHaveBeenCalledTimes(fitCount + 1);
+    controls.dispatchEvent({ type: 'start' });
+    callbacks!.onSeek(0.14);
+    expect(viewer.fitAssembly).toHaveBeenCalledTimes(fitCount + 1);
 
     callbacks!.onTogglePlay();
     expect(app.guidedPlaybackActive).toBe(true);
@@ -398,6 +502,7 @@ describe('createApp lifecycle', () => {
     app.axisDragController!.update(new Ray(new Vector3(0, 1, 0.02), new Vector3(0, -1, 0)));
     const globalPublicationsBefore = (shell.root.setAttribute as ReturnType<typeof vi.fn>).mock.calls.length;
     callbacks!.onGlobalExplode(0.4);
+    expect(viewer.fitAssembly).toHaveBeenCalledTimes(1);
     expect(app.axisDragController!.isDragging).toBe(false);
     expect(Object.values(app.assemblyState.progress)).toEqual([0.4, 0.4]);
     expect(app.assemblyState.history).toEqual([]);
@@ -420,6 +525,8 @@ describe('createApp lifecycle', () => {
     app.axisDragController!.update(new Ray(new Vector3(0, 1, 0.01), new Vector3(0, -1, 0)));
     const resetPublicationsBefore = (shell.root.setAttribute as ReturnType<typeof vi.fn>).mock.calls.length;
     app.resetAssembly();
+    expect(viewer.fitAssembly).toHaveBeenCalledTimes(2);
+    expect(viewer.fitAssembly).toHaveBeenLastCalledWith('assembled');
     expect(app.axisDragController!.isDragging).toBe(false);
     expect(Object.values(app.assemblyState.progress)).toEqual([0, 0]);
     expect(shell.root.setAttribute).toHaveBeenCalledTimes(resetPublicationsBefore + 1);

@@ -17,6 +17,7 @@ import {
   Vector3,
 } from 'three';
 
+import { isRenderedHit } from './selectionController';
 import {
   canMovePart,
   type AssemblyState,
@@ -228,6 +229,13 @@ export class AxisDragController {
     return permission;
   }
 
+  /** Translate the captured ray plane with a change of camera reference. */
+  rebase(partId: string, delta: Vector3): void {
+    if (!this.active || this.active.partId !== partId) return;
+    this.active.plane.translate(delta);
+    this.active.startPoint.add(delta);
+  }
+
   update(ray: Ray): number | null {
     const active = this.active;
     if (!active || this.disposed) return null;
@@ -411,11 +419,41 @@ export class AxisDragController {
     return this.raycaster.ray.clone();
   }
 
+  private hitSelection(partId: string, event: PointerEvent): boolean {
+    const root = this.partIndex.get(partId);
+    const rect = this.canvas?.getBoundingClientRect();
+    if (!root || !rect || !isEffectivelyVisible(root)) return false;
+
+    // A sub-millimetre pin is a poor pointer target. Give its axis handle a
+    // screen-space hit region, keeping the rest of the background for orbiting.
+    const origin = root.getWorldPosition(new Vector3());
+    const uv = origin.clone().project(this.camera);
+    if (Math.abs(uv.z) <= 1) {
+      const pointer = new Vector2(event.clientX - rect.left, event.clientY - rect.top);
+      const pixel = (p: Vector3) => new Vector2((p.x + 1) * rect.width / 2, (1 - p.y) * rect.height / 2);
+      const center = pixel(uv);
+      const radius = event.pointerType === 'touch' ? 26 : 18;
+      if (center.distanceTo(pointer) <= radius) return true;
+      if (this.handle?.visible) {
+        const handle = this.handle;
+        const toPixel = (y: number) => pixel(handle.localToWorld(new Vector3(0, y, 0)).project(this.camera));
+        const start = toPixel(-1.14);
+        const edge = toPixel(1.14).sub(start);
+        const t = pointer.clone().sub(start).dot(edge) / Math.max(edge.lengthSq(), 1e-8);
+        if (start.addScaledVector(edge, Math.min(1, Math.max(0, t))).distanceTo(pointer) <= radius) return true;
+      }
+    }
+
+    root.updateWorldMatrix(true, true);
+    return this.raycaster.intersectObject(root, true)
+      .some(hit => isRenderedHit(hit) && isEffectivelyVisible(hit.object));
+  }
+
   private readonly handlePointerDown = (event: PointerEvent): void => {
     if (this.disposed || this.active || event.button !== 0 || event.isPrimary === false) return;
     const partId = this.getSelectedPartId();
     const ray = this.rayFromPointer(event);
-    if (!partId || !ray) return;
+    if (!partId || !ray || !this.isEnabled() || !this.hitSelection(partId, event)) return;
     this.begin(partId, ray, event.pointerId);
     if (!this.active) return;
     event.preventDefault();

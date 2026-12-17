@@ -10,7 +10,6 @@ test('switches high and low transactionally without losing interaction state', a
 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.getByTestId('load-all-modules').click();
   await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await page.getByLabel('搜索相机部件').fill('Z50II-08-011');
   await page.getByTestId('part-Z50II-08-011').click();
@@ -37,6 +36,7 @@ test('switches high and low transactionally without losing interaction state', a
 
   await page.getByTestId('quality-profile').selectOption('low');
   await expect(root).toHaveAttribute('data-quality-effective', 'low');
+  await expect(page.locator('.hud-label')).toHaveText(/\/ LOW$/);
   const chassisRow = page.locator('.module-group[data-module-id="01_chassis_front"]');
   const shellRow = page.locator('.module-group[data-module-id="02_outer_shell_controls"]');
   await expect(chassisRow).toHaveAttribute('data-quality', 'low');
@@ -54,9 +54,14 @@ test('switches high and low transactionally without losing interaction state', a
 
   await page.getByTestId('quality-profile').selectOption('high');
   await expect(root).toHaveAttribute('data-quality-effective', 'high');
+  await expect(page.locator('.hud-label')).toHaveText(/\/ HIGH$/);
   await expect(shellRow).toHaveAttribute('data-quality', 'high');
   await expect(shellRow.locator('.module-status')).toContainText('已加载', { timeout: 30_000 });
   await expect(page.getByTestId('ghost-selected')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.module-group[data-status="ready"][data-quality="high"]')).toHaveCount(8);
+  expect(await page.locator('.viewer-canvas').evaluate((canvas) =>
+    (canvas as HTMLCanvasElement).getContext('webgl2')?.getError(),
+  )).toBe(0);
   await page.screenshot({ path: `${evidenceDir}/task-15-quality-low-high.png` });
   expect(errors).toEqual([]);
 });
@@ -73,7 +78,6 @@ test('leaves the mounted high root and transform intact when low replacement fai
   });
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.getByTestId('load-all-modules').click();
   await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await page.getByLabel('搜索相机部件').fill('Z50II-08-011');
   await page.getByTestId('part-Z50II-08-011').click();
@@ -119,7 +123,6 @@ test('offers a concurrency-safe retry and keeps the current scene until recovery
   });
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.getByTestId('load-all-modules').click();
 
   const retry = page.getByTestId('retry-08_io_flex_fasteners');
   await expect(retry).toBeVisible({ timeout: 30_000 });
@@ -143,7 +146,7 @@ test('keeps startup alive with independent HDR fallback', async ({ page }) => {
   const canvas = page.locator('.viewer-canvas');
   await expect(canvas).toHaveAttribute('data-environment', 'room', { timeout: 30_000 });
   await expect(canvas).toHaveAttribute('data-environment-failed-url', /studio-neutral-1k\.hdr/);
-  await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
 });
 
 test('shows a Chinese compatibility message without a secondary crash when WebGL2 is unavailable', async ({ page }) => {

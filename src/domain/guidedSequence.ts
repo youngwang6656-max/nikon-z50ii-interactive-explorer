@@ -8,6 +8,7 @@ export interface GuidedSequenceOptions {
 export interface GuidedSequenceSnapshot {
   readonly normalizedTime: number;
   readonly isPlaying: boolean;
+  readonly reversing?: boolean;
   readonly activeStepIndex: number;
   readonly completedStepCount: number;
   readonly stepProgress: number;
@@ -86,8 +87,34 @@ function immutableManifestSnapshot(manifest: AssemblyManifest): AssemblyManifest
     parts: Object.freeze(manifest.parts.map((part) => Object.freeze({
       ...part,
       explodeAxis: Object.freeze([...part.explodeAxis]),
+      ...(part.presentationOffset && { presentationOffset: Object.freeze([...part.presentationOffset]) }),
+      ...(part.presentationPath && {
+        presentationPath: Object.freeze(part.presentationPath.map((p) => Object.freeze([...p]))),
+      }),
       dependsOn: Object.freeze([...part.dependsOn]),
     }))),
+    ...(manifest.articulations && {
+      articulations: Object.freeze(manifest.articulations.map((hinge) => Object.freeze({
+        ...hinge,
+        ...(hinge.swivel && { swivel: Object.freeze({
+          axis: Object.freeze([...hinge.swivel.axis]),
+          origin: Object.freeze([...hinge.swivel.origin]),
+          rangeDeg: Object.freeze([...hinge.swivel.rangeDeg]),
+          partIds: Object.freeze([...hinge.swivel.partIds]),
+        }) }),
+        axis: Object.freeze([...hinge.axis]),
+        origin: Object.freeze([...hinge.origin]),
+        partIds: Object.freeze([...hinge.partIds]),
+      }))),
+    }),
+    ...(manifest.shutterStudy && {
+      shutterStudy: Object.freeze({
+        ...manifest.shutterStudy,
+        curtainIds: Object.freeze([...manifest.shutterStudy.curtainIds]),
+        stops: Object.freeze(manifest.shutterStudy.stops.map((p) => Object.freeze([...p]))),
+        profilesMm: Object.freeze(manifest.shutterStudy.profilesMm.map((p) => Object.freeze([...p]))),
+      }),
+    }),
     steps: Object.freeze(manifest.steps.map((step) => Object.freeze({
       ...step,
       partIds: Object.freeze([...step.partIds]),
@@ -121,6 +148,7 @@ export class GuidedSequence {
   // Only the published timeline is quantized, once, to an integer microsecond.
   private elapsedMilliseconds = 0;
   private playing = false;
+  private reversing = false;
 
   constructor(
     private readonly manifest: AssemblyManifest,
@@ -153,11 +181,19 @@ export class GuidedSequence {
   }
 
   play(): void {
+    this.reversing = false;
     if (this.steps.length === 0 || this.normalizedTime >= 1) {
       this.playing = false;
       return;
     }
     this.playing = true;
+  }
+
+  // The native Blender presentation uses fifteen frames per return step
+  // instead of thirty. Traverse the same time samples in reverse.
+  playReverse(): void {
+    this.playing = this.steps.length > 0 && this.normalizedTime > 0;
+    this.reversing = this.playing;
   }
 
   pause(): void {
@@ -188,18 +224,22 @@ export class GuidedSequence {
     this.elapsedMilliseconds = clamp01(requestedTime) * this.totalDurationMilliseconds;
     this.updateNormalizedTime();
     this.applyTimeToAssembly();
-    if (this.normalizedTime >= 1) this.playing = false;
+    if (this.reversing ? this.normalizedTime <= 0 : this.normalizedTime >= 1) this.playing = false;
   }
 
   tick(milliseconds: number): void {
     if (!this.playing || !Number.isFinite(milliseconds) || milliseconds <= 0) return;
     this.elapsedMilliseconds = Math.min(
       this.totalDurationMilliseconds,
-      this.elapsedMilliseconds + milliseconds,
+      Math.max(0, this.elapsedMilliseconds + (this.reversing ? -2 : 1) * milliseconds),
     );
     this.updateNormalizedTime();
     this.applyTimeToAssembly();
-    if (this.normalizedTime >= 1) {
+    if (this.reversing && this.normalizedTime <= 0) {
+      this.elapsedMilliseconds = 0;
+      this.playing = false;
+      this.reversing = false;
+    } else if (!this.reversing && this.normalizedTime >= 1) {
       this.normalizedTime = 1;
       this.elapsedMilliseconds = this.totalDurationMilliseconds;
       this.playing = false;
@@ -231,6 +271,7 @@ export class GuidedSequence {
     return Object.freeze({
       normalizedTime: this.normalizedTime,
       isPlaying: this.playing,
+      ...(this.playing && this.reversing ? { reversing: true } : {}),
       activeStepIndex,
       completedStepCount,
       stepProgress,

@@ -122,10 +122,14 @@ export function setGlobalExplode(state: AssemblyState, requestedProgress: number
   // Guided global movement deliberately applies the same target to every
   // part. Decreases close dependents first; increases open prerequisites
   // first. This remains deterministic even when current progress is mixed.
-  return [...partsToDecrease, ...partsToIncrease].reduce(
-    (nextState, part) => withProgress(nextState, part.partId, target),
-    state,
-  );
+  if (!partsToDecrease.length && !partsToIncrease.length) return state;
+  const progress = { ...state.progress };
+  const history = [...state.history];
+  for (const { partId } of [...partsToDecrease, ...partsToIncrease]) {
+    history.push({ partId, from: progress[partId] ?? 0, to: target });
+    progress[partId] = target;
+  }
+  return { manifest: state.manifest, progress, history };
 }
 
 export function undoLastMove(state: AssemblyState): AssemblyState {

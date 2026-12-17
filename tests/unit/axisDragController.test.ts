@@ -184,6 +184,22 @@ describe('AxisDragController', () => {
     expect(state.history).toEqual([{ partId: dependentId, from: 0.5, to: 0.9 }]);
   });
 
+  it('preserves projected travel after a displayed part returns from the overview to its rail', () => {
+    const harness = controllerHarness();
+    const id = manifest.parts[0]!.partId;
+    const axis = new Vector3(0, -1, 0);
+    harness.controller.begin(id, new Ray(new Vector3(0, 1, 0), axis));
+    const jump = new Vector3(.05, .2, -.21);
+    harness.controller.rebase(id, jump);
+    harness.controller.update(new Ray(new Vector3(0, 1, .01).add(jump), axis));
+    expect(harness.state().progress[id]).toBeCloseTo(.25, 8);
+    harness.controller.rebase('different', jump);
+    harness.controller.update(new Ray(new Vector3(0, 1, .02).add(jump), axis));
+    expect(harness.state().progress[id]).toBeCloseTo(.5, 8);
+    harness.controller.end();
+    expect(harness.state().history).toHaveLength(1);
+  });
+
   it('coalesces high-frequency previews into one undo record and restores orbit on end', () => {
     const harness = controllerHarness();
     const partId = manifest.parts[0]!.partId;
@@ -389,6 +405,11 @@ describe('AxisDragController', () => {
       isEnabled: () => true,
     });
 
+    pointer.dispatch('pointerdown', { pointerId: 10, clientX: 8, clientY: 7 });
+    expect(controls.enabled).toBe(true);
+    expect(controller.isDragging).toBe(false);
+    expect(pointer.canvas.setPointerCapture).not.toHaveBeenCalled();
+    pointer.dispatch('pointerup', { pointerId: 10, clientX: 8, clientY: 7 });
     pointer.dispatch('pointerdown', { pointerId: 11 });
     expect(controller.isDragging).toBe(true);
     expect(controls.enabled).toBe(false);

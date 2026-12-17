@@ -14,13 +14,22 @@ describe('timeline view model', () => {
     sequence.seek(2.5 / 40);
 
     expect(createTimelineViewModel(sequence.snapshot(), manifest.steps.length)).toEqual({
-      title: `拆卸：${manifest.steps[2]!.titleZh.replace(/^拆卸：/, '')}`,
+      title: manifest.steps[2]!.titleZh,
       subtitle: manifest.steps[2]!.titleEn,
       count: '02 / 40',
       progressPercent: 6.25,
       playLabel: '播放拆解序列',
       playText: '播放',
     });
+  });
+
+  it('names the direction and part group correctly during reassembly', () => {
+    const sequence = new GuidedSequence(manifest, createAssemblyState(manifest));
+    sequence.seek(.01);
+    sequence.playReverse();
+    const model = createTimelineViewModel(sequence.snapshot(), manifest.steps.length);
+    expect(model.title).toBe('复装六枚机壳螺钉');
+    expect(model.playLabel).toBe('播放拆解序列');
   });
 
   it('shows pause controls while playback is active', () => {

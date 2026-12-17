@@ -101,7 +101,7 @@ The final `artifacts/validation/performance.json` uses installed browser channel
 
 The production ZIP was generated twice after the final acceptance update, and both size and SHA-256 were identical. Direct archive inspection confirmed 64 nonempty entries, fixed wall-clock timestamps, deterministic normalized ordering, seven exact delivery classes, schema 1, 8 unique modules, 100 unique parts, and 8+8 models whose paths exactly match the manifest.
 
-The staged launcher was started hidden with PATH restricted to `C:\Windows\System32;C:\Windows;C:\Users\WangYan\miniconda3`. It used `C:\Users\WangYan\miniconda3\python.exe`, opened `127.0.0.1:4173`, returned HTTP 200 with the Nikon Z50II title, and ran a `python` listener. The owned launcher/listener processes were stopped after the probe.
+The staged launcher was started hidden with PATH restricted to `C:\Windows\System32;C:\Windows;%USERPROFILE%\miniconda3`. It used `%USERPROFILE%\miniconda3\python.exe`, opened `127.0.0.1:4173`, returned HTTP 200 with the Nikon Z50II title, and ran a `python` listener. The owned launcher/listener processes were stopped after the probe.
 
 ## Original-resolution visual review
 

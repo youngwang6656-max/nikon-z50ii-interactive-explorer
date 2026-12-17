@@ -6,7 +6,10 @@ from math import radians
 
 import bpy
 
-from z50ii.geometry import cylinder, panel, rounded_box, torus
+from z50ii.geometry import cylinder, panel, rounded_box
+from z50ii.electronics_detail import sensor_board_detail
+from z50ii.precision import slab, button, ring
+from z50ii.optics import build_bayonet, build_contacts, light_baffle, sensor_perimeter
 from z50ii.materials import get_material
 from z50ii.metadata import attach_part_metadata
 
@@ -16,9 +19,9 @@ MODULE_ID = "03_mount_shutter_sensor"
 PART_META = {
     "Z50II-03-001": (None, "Z卡口环", "Z mount ring", 29, (0, -1, 0), 38, ("Z50II-02-001",)),
     "Z50II-03-002": ("Z50II-03-001", "卡口密封圈", "Mount gasket", 30, (0, -1, 0), 34, ("Z50II-03-001",)),
-    "Z50II-03-003": ("Z50II-03-001", "卡口触点座", "Mount contact block", 30, (0, 0, 1), 32, ("Z50II-03-001",)),
-    "Z50II-03-004": ("Z50II-03-003", "卡口触点针组", "Mount contact-pin bank", 31, (0, -1, 0), 30, ("Z50II-03-003",)),
-    "Z50II-03-005": ("Z50II-03-001", "卡口间隔环", "Mount spacer", 31, (0, -1, 0), 30, ("Z50II-03-002",)),
+    "Z50II-03-003": ("Z50II-03-001", "卡口触点座", "Mount contact block", 30, (0, -1, 0), 32, ("Z50II-03-001", "Z50II-03-004")),
+    "Z50II-03-004": ("Z50II-03-003", "卡口触点针组", "Mount contact-pin bank", 29, (0, -1, 0), 30, ("Z50II-02-001",)),
+    "Z50II-03-005": ("Z50II-03-001", "卡口间隔环", "Mount spacer", 31, (0, -1, 0), 30, ("Z50II-03-002", "Z50II-03-003")),
     "Z50II-03-006": ("Z50II-03-008", "快门前帘", "Shutter front curtain", 32, (0, -1, 0), 28, ("Z50II-03-005",)),
     "Z50II-03-007": ("Z50II-03-008", "快门后帘", "Shutter rear curtain", 33, (0, -1, 0), 27, ("Z50II-03-006",)),
     "Z50II-03-008": ("Z50II-01-005", "快门框架", "Shutter frame", 34, (0, -1, 0), 26, ("Z50II-03-007",)),
@@ -76,13 +79,31 @@ def _curtain(name, location_y, slant_deg, collection, material):
     # In the assembled inspection pose the vertical-travel curtains are parked
     # together in the upper cassette, leaving the DX aperture and its lower edge
     # unobstructed. Their separated Y planes remain visible in exploded mode.
-    retracted_z = tuple(15.0 + 0.28 * index for index in range(7))
-    root = rounded_box(name, (26.5, 0.14, 2.7), (0, location_y, retracted_z[0]), 0.05, collection, material)
-    root.rotation_euler[1] = radians(slant_deg)
-    for index, z in enumerate(retracted_z[1:], start=2):
-        slat = rounded_box(f"{name}_lamella_{index:02d}", (26.5, 0.14, 2.7), (0, location_y, z), 0.05, collection, material)
-        slat.rotation_euler[1] = radians(slant_deg)
-        _parent(slat, root)
+    root = None
+    for i in range(7):
+        y = location_y + (i - 3) * .051
+        label = name if not i else f"{name}_lamella_{i+1:02d}"
+        leaf = slab(label, (0,y,15.0+.28*i), 26.50,2.70,.036,.27,root,material,
+                    angle=-slant_deg, collection=collection, segments=4, bevel=.006)
+        leaf["bladeIndex"] = i
+        if not i:
+            root = leaf
+            root["leafPitchMm"] = .051
+            root["leafThicknessMm"] = .036
+    for side in (-1,1):
+        x=side*11.52
+        y=location_y-.22
+        z=15.86-side*slant_deg*.195
+        link=slab(f"{name}_link_{side}",(x,y,z),1.29,4.0,.082,.60,root,
+                  "dark_anodized", angle=18*side, bevel=.023)
+        link["curtainLink"]=True
+        for i in (-1,1):
+            seat=(x-i*side*.393,y-.048,z+i*1.217)
+            ring(f"{name}_pin_ring_{side}_{i}",seat,.163,.356,.033,root,"brushed_shield",n=20)
+            button(f"{name}_pin_{side}_{i}",seat,.157,.093,root,"dark_anodized",n=16)
+    for follower in root.children:
+        if "bladeIndex" not in follower:
+            follower["followerIndex"] = 6
     return root
 
 
@@ -94,41 +115,19 @@ def build_mount_shutter_sensor() -> list[bpy.types.Object]:
     gasket_mat = get_material("Z50II Mount Gasket", (0.012, 0.014, 0.015, 1), metallic=0.0, roughness=0.86)
     gold = get_material("Z50II Electrical Contacts", (0.76, 0.43, 0.08, 1), metallic=0.92, roughness=0.20)
     dark = get_material("Z50II Shutter Frame", (0.025, 0.028, 0.030, 1), metallic=0.70, roughness=0.34)
-    curtain_mat = get_material("Z50II Shutter Curtain", (0.018, 0.020, 0.022, 1), metallic=0.82, roughness=0.25)
+    curtain_mat = get_material("shutter_blade")
     sensor_mat = get_material("Z50II DX Sensor", (0.045, 0.095, 0.105, 1), metallic=0.34, roughness=0.12)
     glass = get_material("Z50II Sensor Cover Glass", (0.055, 0.095, 0.105, 1), metallic=0.12, roughness=0.08)
     pcb = get_material("Z50II Sensor PCB", (0.035, 0.18, 0.10, 1), metallic=0.10, roughness=0.45)
 
-    mount_ring = torus("Z50II-03-001_mount_ring", 28.25, 0.75, (0, -2.2, 0), (90, 0, 0), collection, steel)
-    for index, angle in enumerate((55, 125, 235, 305), start=1):
-        from math import cos, sin
-        x = 32.0 * cos(radians(angle))
-        z = 32.0 * sin(radians(angle))
-        _parent(cylinder(f"Z50II_mount_fastening_land_{index}", 2.2, 0.9, (x, -1.4, z), (90, 0, 0), collection, steel, vertices=32), mount_ring)
-    for index, (x, z, angle) in enumerate(((-17, 21, -34), (24, 6, 78), (-8, -25, 12)), start=1):
-        tab = rounded_box(f"Z50II_mount_bayonet_tab_{index}", (8.0, 0.8, 2.2), (x, -3.15, z), 0.35, collection, steel)
-        tab.rotation_euler[1] = radians(angle)
-        _parent(tab, mount_ring)
-    _annotate(mount_ring, "Z50II-03-001", "具有卡爪和四个紧固座的Z卡口金属环；内部尺寸为参考重建。", "Z-mount metal ring with bayonet tabs and four fastening lands; internal dimensions are a reference reconstruction.")
-
-    gasket = torus("Z50II-03-002_mount_gasket", 28.10, 0.25, (0, 0.5, 0), (90, 0, 0), collection, gasket_mat)
-    _annotate(gasket, "Z50II-03-002", "位于金属卡口后方的独立弹性防尘密封圈。", "Separate elastomer dust gasket immediately behind the metal mount.")
-
-    contact_block = rounded_box("Z50II-03-003_contact_block", (14.0, 1.2, 3.2), (0.0, 0.8, -23.5), 1.0, collection, gasket_mat)
-    _parent(rounded_box("Z50II_mount_contact_block_key", (2.0, 1.4, 1.5), (8.0, 0.8, -22.8), 0.5, collection, gasket_mat), contact_block)
-    _annotate(contact_block, "Z50II-03-003", "弧形区域内的绝缘触点座，为后续镜头接口保留位置。", "Insulated mount contact carrier positioned for the reserved future lens interface.")
-
-    pin_positions = (-6.0, -4.8, -3.6, -2.4, -1.2, 0.0, 1.2, 2.4, 3.6, 4.8, 6.0)
-    pin_bank = cylinder("Z50II-03-004_contact_pin_bank", 0.48, 0.9, (pin_positions[0], -0.15, -23.5), (90, 0, 0), collection, gold, vertices=24)
-    for index, x in enumerate(pin_positions[1:], start=2):
-        _parent(cylinder(f"Z50II_mount_contact_pin_{index:02d}", 0.48, 0.9, (x, -0.15, -23.5), (90, 0, 0), collection, gold, vertices=24), pin_bank)
-    _annotate(pin_bank, "Z50II-03-004", "11枚独立圆头导电针的教学化触点组。", "Teaching representation of an eleven-pin bank with separate rounded conductive contacts.")
-
-    spacer = torus("Z50II-03-005_mount_spacer", 28.10, 0.30, (0, 2.4, 0), (90, 0, 0), collection, dark)
-    for index, angle in enumerate((0, 90, 180, 270), start=1):
-        from math import cos, sin
-        _parent(cylinder(f"Z50II_mount_spacer_boss_{index}", 0.65, 1.0, (29.2 * cos(radians(angle)), 2.4, 29.2 * sin(radians(angle))), (90, 0, 0), collection, dark, vertices=24), spacer)
-    _annotate(spacer, "Z50II-03-005", "保持卡口与快门组件间光路间隔的开放式支承环。", "Open support ring preserving the optical-path spacing between mount and shutter assembly.")
+    mount_ring, gasket = build_bayonet(collection)
+    _annotate(mount_ring, "Z50II-03-001", "以55毫米内径和16毫米法兰距为基准的Z卡口，包含分段卡爪、定位销和四个紧固座。", "Z bayonet with a 55 mm throat, 16 mm flange distance, locking pin, lugs and four fastener seats.")
+    _annotate(gasket, "Z50II-03-002", "位于金属卡口后方的独立弹性防尘密封圈。", "Separate elastomer dust seal immediately behind the metal mount.")
+    contact_block, pin_bank = build_contacts(collection)
+    _annotate(contact_block, "Z50II-03-003", "在上方呈弧形排列的绝缘接触座，承托镜头通信触针。", "Curved insulating carrier for the upper bank of lens communication contacts.")
+    _annotate(pin_bank, "Z50II-03-004", "11 枚圆头触针沿上缘弧线排布。针距与行程按外观估算。", "Eleven rounded contacts following the upper arc. Pitch and travel are approximations.")
+    spacer = light_baffle(collection)
+    _annotate(spacer, "Z50II-03-005", "从圆形卡口过渡到矩形 DX 画幅的消光腔，内含逐级遮光筋。", "Stepped light trap transitioning from the circular mount to the rectangular DX gate.")
 
     front_curtain = _curtain("Z50II-03-006_shutter_front_curtain", 8.6, 0.8, collection, curtain_mat)
     _annotate(front_curtain, "Z50II-03-006", "由七片薄金属叶片表达的前帘，位于卡口与传感器之间。", "Front curtain represented by seven thin metal lamellae between mount and sensor.")
@@ -168,6 +167,8 @@ def build_mount_shutter_sensor() -> list[bpy.types.Object]:
     _parent(rounded_box("Z50II_sensor_pcb_controller", (8.0, 1.1, 4.2), (0, 16.25, 5.2), 0.45, collection, dark), sensor_pcb)
     _annotate(sensor_pcb, "Z50II-03-011", "具有边缘焊盘、控制封装和定位切角的传感器载板。", "Sensor carrier PCB with edge pads, controller package, and keyed profile.")
 
+    sensor_perimeter(dust_shield, sensor, sensor_pcb, shutter_frame)
+    sensor_board_detail(sensor_pcb)
     return [
         mount_ring,
         gasket,

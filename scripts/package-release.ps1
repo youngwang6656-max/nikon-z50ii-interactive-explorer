@@ -108,11 +108,16 @@ Assert-NonEmptyFile -Path (Join-Path $distAssets 'environment\studio-neutral-1k.
 foreach ($decoder in @('draco_decoder.js', 'draco_decoder.wasm', 'draco_wasm_wrapper.js')) {
     Assert-NonEmptyFile -Path (Join-Path $distAssets "draco\$decoder") -Label "Draco runtime $decoder"
 }
-foreach ($render in @('assembled-studio.png', 'exploded-studio.png')) {
-    Assert-NonEmptyFile -Path (Join-Path $ProjectRoot "artifacts\renders\$render") -Label "reference render $render"
-}
-foreach ($view in @('front', 'left', 'rear', 'right', 'three-quarter', 'top')) {
-    Assert-NonEmptyFile -Path (Join-Path $ProjectRoot "artifacts\renders\silhouette\$view.png") -Label "silhouette render $view"
+$renderFiles = @(
+    foreach ($shot in @('assembled', 'exploded', 'articulated', 'ports', 'battery', 'selfie', 'tilt', 'exposure', 'electronics', 'optical', 'curtains', 'rear')) {
+        "$shot-studio.png"
+    }
+    foreach ($view in @('bottom', 'front', 'left', 'rear', 'right', 'three-quarter', 'top')) {
+        "silhouette\$view.png"
+    }
+)
+foreach ($render in $renderFiles) {
+    Assert-NonEmptyFile -Path (Join-Path $inputs['renders/'] $render) -Label "reference render $render"
 }
 
 $releaseRoot = [System.IO.Path]::GetFullPath((Join-Path $ProjectRoot 'release'))
@@ -124,14 +129,18 @@ if (-not $staging.StartsWith($releaseRoot + [System.IO.Path]::DirectorySeparator
 
 New-Item -ItemType Directory -Force -Path $releaseRoot | Out-Null
 if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
-if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive -Force }
+$publishedArchive = $archive
+$archive = Join-Path $releaseRoot ('.pending-' + [guid]::NewGuid().ToString('N') + '.zip')
 New-Item -ItemType Directory -Path $staging | Out-Null
 
 Copy-Item -LiteralPath (Join-Path $ProjectRoot 'dist') -Destination (Join-Path $staging 'dist') -Recurse
 Copy-Item -LiteralPath $inputs['start-viewer.ps1'] -Destination (Join-Path $staging 'start-viewer.ps1')
 Copy-Item -LiteralPath $inputs['z50ii_master.blend'] -Destination (Join-Path $staging 'z50ii_master.blend')
 Copy-Item -LiteralPath $inputs['textures/'] -Destination (Join-Path $staging 'textures') -Recurse
-Copy-Item -LiteralPath $inputs['renders/'] -Destination (Join-Path $staging 'renders') -Recurse
+New-Item -ItemType Directory -Path (Join-Path $staging 'renders\silhouette') -Force | Out-Null
+foreach ($render in $renderFiles) {
+    Copy-Item -LiteralPath (Join-Path $inputs['renders/'] $render) -Destination (Join-Path $staging "renders\$render")
+}
 Copy-Item -LiteralPath $inputs['README.md'] -Destination (Join-Path $staging 'README.md')
 Copy-Item -LiteralPath $inputs['acceptance.md'] -Destination (Join-Path $staging 'acceptance.md')
 
@@ -209,6 +218,12 @@ finally {
     if (Test-Path -LiteralPath $expanded) { Remove-Item -LiteralPath $expanded -Recurse -Force }
 }
 
+if (Test-Path -LiteralPath $publishedArchive) {
+    [System.IO.File]::Replace($archive, $publishedArchive, [System.Management.Automation.Language.NullString]::Value)
+} else {
+    [System.IO.File]::Move($archive, $publishedArchive)
+}
+$archive = $publishedArchive
 $archiveFile = Get-Item -LiteralPath $archive
 $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
 Write-Output "Release staged: $staging"

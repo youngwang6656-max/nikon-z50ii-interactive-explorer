@@ -111,13 +111,15 @@ assert all(
     for part_id in EXPECTED_BY_MODULE["02_outer_shell_controls"]
 ), "module 02 removal steps must precede the internal service range"
 
-# Include every visible mesh in the two exterior collections, including grouped
-# child geometry without a selectable part ID. The scene is saved assembled, so
-# no exploded offsets need to be subtracted here.
+# Published dimensions describe the body envelope excluding projections. Report
+# the full assembly separately, so the eyecup and strap rings cannot disappear.
+projection_roots = {parts["Z50II-02-019"], parts["Z50II-02-020"]}
 corners = []
 for collection_name in EXPECTED_BY_MODULE:
     collection = bpy.data.collections[collection_name]
     for obj in collection.all_objects:
+        if obj in projection_roots or obj.parent in projection_roots:
+            continue
         if obj.type == "MESH" and not obj.hide_render:
             corners.extend(obj.matrix_world @ Vector(corner) for corner in obj.bound_box)
 
@@ -131,6 +133,14 @@ for axis_name, actual_mm, target_mm in zip("XYZ", envelope_mm, expected_mm):
         f"{axis_name} envelope {actual_mm:.3f} mm outside {target_mm:.1f} +/- 2.0 mm"
     )
 
+all_corners = [
+    obj.matrix_world @ Vector(corner) for obj in bpy.data.objects
+    if obj.type == "MESH" and not obj.hide_render and not obj.get("studioAsset")
+    for corner in obj.bound_box
+]
+full = [(max(v[i] for v in all_corners)-min(v[i] for v in all_corners))*1000 for i in (0,2,1)]
+assert 134 <= full[0] <= 141 and 97 <= full[1] <= 102 and 72 < full[2] < 79, full
+print("Complete assembly with projections, W × H × D mm:", [round(v, 2) for v in full])
 print(
     "Exterior assertion passed: "
     f"{len(parts)} parts, envelope "

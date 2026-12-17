@@ -24,7 +24,7 @@ test('free disassembly supports constrained drag, dependency guidance, undo/canc
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/');
-  await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   const root = page.locator('.app-shell');
   await page.getByTestId('mode-free').click();
   await expect(root).toHaveAttribute('data-interaction-mode', 'free');

@@ -37,6 +37,8 @@ def initialize_scene() -> dict[str, bpy.types.Collection]:
     for world in list(bpy.data.worlds):
         bpy.data.worlds.remove(world)
 
+    # Keep absolute source filenames out of published render metadata.
+    scene.render.use_stamp_filename = False
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
     scene["coordinateConvention"] = COORDINATE_CONVENTION
@@ -94,9 +96,11 @@ def build_scene(
 
     apply_material_system()
     setup_studio()
+    from .presentation import configure_source
+    configure_source(bpy.context.scene)
     if validator is not None:
         validator()
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(destination))
+    bpy.ops.wm.save_as_mainfile(filepath=str(destination), compress=True, relative_remap=False)
     return destination

@@ -1,5 +1,6 @@
 import {
   AmbientLight,
+  DataTexture,
   BoxGeometry,
   DirectionalLight,
   Mesh,
@@ -10,10 +11,29 @@ import {
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LightingController } from '../../src/viewer/lightingController';
+import { LightingController, createStudioSweep } from '../../src/viewer/lightingController';
 import { VisibilityController } from '../../src/viewer/visibilityController';
 
 describe('LightingController', () => {
+  it('resolves sub-millimeter details on the body and covers displaced assembly parts', () => {
+    const scene = new Scene();
+    const controller = new LightingController(
+      { toneMappingExposure: 0.8 },
+      scene,
+      new VisibilityController([]),
+    );
+    const key = scene.getObjectByName('Z50II_STUDIO_KEY') as DirectionalLight;
+    const { camera, mapSize } = key.shadow;
+    expect(camera.right - camera.left).toBeGreaterThanOrEqual(0.32);
+    expect((camera.right - camera.left) / mapSize.width).toBeLessThan(0.00025);
+    expect((camera.top - camera.bottom) / mapSize.height).toBeLessThan(0.00025);
+    expect(key.shadow.normalBias).toBeGreaterThan(0);
+    expect(key.shadow.normalBias).toBeLessThan(0.0005);
+    controller.setPreset('inspection');
+    expect(scene.getObjectByName('Z50II_STUDIO_KEY')).toBe(key);
+    controller.dispose();
+  });
+
   it('switches reversible studio/inspection lighting and material reflection state', () => {
     const scene = new Scene();
     scene.environmentIntensity = 0.42;
@@ -99,22 +119,47 @@ describe('LightingController', () => {
     expect(shadowMapPassDispose).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the original neutral sweep and releases the alternate backdrop', () => {
+    const scene = new Scene();
+    const background = createStudioSweep('studio');
+    scene.background = background;
+    const visibility = new VisibilityController([]);
+    const lighting = new LightingController({ toneMappingExposure: 0.74 }, scene, visibility);
+    lighting.setPreset('dark');
+    const dark = scene.background as DataTexture;
+    const released = vi.fn();
+    dark.addEventListener('dispose', released);
+    expect(dark).not.toBe(background);
+    expect((dark.image.data as Uint8Array)[0]).toBeLessThan((background.image.data as Uint8Array)[0]!);
+    lighting.setPreset('inspection');
+    expect(scene.background).toBe(background);
+    lighting.setPreset('dark');
+    expect(scene.background).toBe(dark);
+    lighting.dispose();
+    expect(scene.background).toBe(background);
+    expect(released).toHaveBeenCalledOnce();
+  });
+
   it('composes quality environment scale with the active lighting preset', () => {
     const scene = new Scene();
     const visibility = new VisibilityController([]);
     const controller = new LightingController({ toneMappingExposure: 1 }, scene, visibility);
 
-    expect(scene.environmentIntensity).toBeCloseTo(0.22);
+    const studio = scene.environmentIntensity;
+    // The 1k studio HDR includes the full radiance of the source softboxes.
+    expect(studio).toBeGreaterThan(0);
+    expect(studio).toBeLessThan(0.05);
     controller.setQualityEnvironmentIntensity(0.55);
-    expect(scene.environmentIntensity).toBeCloseTo(0.121);
+    expect(scene.environmentIntensity).toBeCloseTo(studio * 0.55, 6);
 
     controller.setPreset('inspection');
-    expect(scene.environmentIntensity).toBeCloseTo(0.066);
+    const lowInspection = scene.environmentIntensity;
+    expect(lowInspection).toBeLessThan(studio * 0.55);
     controller.setQualityEnvironmentIntensity(1);
-    expect(scene.environmentIntensity).toBeCloseTo(0.12);
+    expect(scene.environmentIntensity).toBeCloseTo(lowInspection / 0.55, 6);
 
     controller.setPreset('studio');
-    expect(scene.environmentIntensity).toBeCloseTo(0.22);
+    expect(scene.environmentIntensity).toBeCloseTo(studio, 6);
     controller.dispose();
   });
 });

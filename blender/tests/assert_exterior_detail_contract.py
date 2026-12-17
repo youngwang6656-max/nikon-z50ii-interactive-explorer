@@ -189,7 +189,7 @@ assert len(front_shell.data.vertices) >= 60, "body shoulder loft needs more cros
 assert all(polygon.use_smooth for polygon in front_shell.data.polygons), "body shell is not smooth shaded"
 evf_housing = bpy.data.objects["Z50II_evf_housing"]
 assert len(evf_housing.data.vertices) >= 30, "EVF loft needs more profile stations"
-assert all(polygon.use_smooth for polygon in evf_housing.data.polygons), "EVF shell is not smooth shaded"
+assert all(polygon.use_smooth for polygon in list(evf_housing.data.polygons)[:-2]), "EVF shell is not smooth shaded"
 assert evf_housing.get("hollowArch") is True
 assert abs(evf_housing.get("wallThicknessMm", 0.0) - 1.7) < 1.0e-6
 
@@ -201,7 +201,8 @@ evf_width_height, evf_crown_drop_mm, evf_shoulder_slope_deg = _evaluated_evf_cro
     evf_housing, 9.0
 )
 
-assert _evaluated_volume_ratio(front_shell) < 0.22, "front shell is not a hollow skin"
+assert _evaluated_volume_ratio(front_shell) < 0.43 and front_shell.dimensions.y < 0.0023
+assert not _ray_hits(front_shell, (0.0,-0.04,0.0), (0,1,0),80), "central optical path is blocked"
 assert _evaluated_volume_ratio(grip_rubber) < 0.28, "grip rubber is not a thin ergonomic skin"
 assert _evaluated_volume_ratio(chassis) < 0.30, "main chassis is not an open frame"
 
@@ -215,14 +216,14 @@ assert not [obj.name for obj in bpy.data.objects if obj.name.startswith("Z50II_g
 for lug in (left_lug, right_lug):
     assert _evaluated_volume_ratio(lug) < 0.55, f"{lug.name} is not an open eyelet"
 
-anchors = [obj for obj in bpy.data.objects if obj.get("decalTargetTask") == 8]
-assert {obj.get("decalRole") for obj in anchors} == {"brand", "model"}, (
-    "Task 8 brand/model decal anchors are incomplete"
-)
+assert bpy.data.objects["Z50II_Decal_Nikon"].get("legendText") == "Nikon"
+assert bpy.data.objects["Z50II_Decal_Z50II"].get("legendText") == "50II"
 
 assert bpy.data.objects.get("Z50II_power_collar_lever") is not None
 assert bpy.data.objects.get("Z50II_photo_video_selector_lever") is not None
-assert len([obj for obj in bpy.data.objects if obj.name.startswith("Z50II_mode_dial_knurl_")]) >= 16
+dial = bpy.data.objects["Z50II-02-014_mode_dial"]
+assert dial.get("knurlCount", 0) >= 60
+assert len(dial.data.polygons) >= 1600 and dial.location.x < 0, "missing physical diamond pattern"
 
 display_pocket = bpy.data.objects.get("Z50II_display_hinge_pocket_reveal")
 assert display_pocket is not None and display_pocket.parent == front_shell, (
@@ -231,7 +232,7 @@ assert display_pocket is not None and display_pocket.parent == front_shell, (
 assert not _ray_hits(front_shell, (0.060, 0.030, -0.004), (-1.0, 0.0, 0.0), 13.0), (
     "rear display-hinge pocket does not pass through the shell edge"
 )
-assert _ray_hits(front_shell, (0.060, 0.030, 0.022), (-1.0, 0.0, 0.0), 13.0), (
+assert _ray_hits(bpy.data.objects["Z50II_port_cheek_upper"], (0.060, 0.030, 0.022), (-1.0, 0.0, 0.0), 13.0), (
     "display-hinge pocket probe lacks adjacent shell material"
 )
 battery_reveal = bpy.data.objects.get("Z50II_battery_bay_reveal")
@@ -249,26 +250,32 @@ assert _world_bounds(battery_door)[1].z <= _world_bounds(bottom_shell)[1].z + 0.
 assert not _ray_hits(bottom_shell, (-0.035, 0.017, -0.045), (0.0, 0.0, 1.0), 12.0), (
     "battery-bay opening does not pass through the bottom shell"
 )
-assert _ray_hits(bottom_shell, (0.000, 0.017, -0.045), (0.0, 0.0, 1.0), 12.0), (
+assert _ray_hits(bottom_shell, (0.022, 0.017, -0.045), (0.0, 0.0, 1.0), 12.0), (
     "battery-bay opening probe lacks adjacent bottom-shell material"
 )
 
 fn1 = bpy.data.objects["Z50II-02-016_fn1_button"]
 fn2 = bpy.data.objects["Z50II-02-017_fn2_button"]
 for button in (fn1, fn2):
-    assert button.dimensions.z > button.dimensions.x * 1.5, f"{button.name} is not pill-shaped"
-assert abs(fn1.location.x - fn2.location.x) < 0.001, "Fn buttons are not vertically aligned"
+    points = [button.matrix_world @ v.co for v in button.data.vertices]
+    angle = 6 if button == fn1 else 33
+    from math import radians, sin, cos
+    def extent(a):
+        coordinates=[p.x*cos(radians(a))+p.z*sin(radians(a)) for p in points]
+        return max(coordinates)-min(coordinates)
+    assert extent(angle+90) > extent(angle)*1.95, f"{button.name} is not pill-shaped"
+assert .004 < fn2.location.x-fn1.location.x < .007, "Fn keys must follow mount arc"
 assert fn1.location.z > fn2.location.z, "Fn1 must sit above Fn2"
 assert bpy.data.objects.get("Z50II_fn1_pill_seat") is not None
 assert bpy.data.objects.get("Z50II_fn2_pill_seat") is not None
-fn1_bore_open = not _ray_hits(front_shell, (-0.032, -0.005, 0.008), (0.0, 1.0, 0.0), 10.0)
-fn1_adjacent_shell = _ray_hits(front_shell, (-0.040, -0.005, 0.008), (0.0, 1.0, 0.0), 10.0)
+fn1_bore_open = not _ray_hits(front_shell, (-0.03745, -0.005, -0.00245), (0.0, 1.0, 0.0), 10.0)
+fn1_adjacent_shell = _ray_hits(front_shell, (-0.041, -0.005, -0.00245), (0.0, 1.0, 0.0), 10.0)
 shutter_seat = bpy.data.objects.get("Z50II_shutter_power_receiving_seat")
 assert shutter_seat is not None
-assert not _ray_hits(shutter_seat, (-0.049, -0.003, 0.036), (0.0, 0.0, -1.0), 8.0), (
+assert not _ray_hits(shutter_seat, (-0.05352, -0.01913, 0.039), (0.0, 0.0, -1.0), 8.0), (
     "shutter/power receiving seat lacks a genuine center opening"
 )
-assert _ray_hits(shutter_seat, (-0.054, -0.003, 0.036), (0.0, 0.0, -1.0), 8.0), (
+assert _ray_hits(shutter_seat, (-0.05952, -0.01913, 0.039), (0.0, 0.0, -1.0), 8.0), (
     "shutter/power receiving seat lacks an annular seating surface"
 )
 

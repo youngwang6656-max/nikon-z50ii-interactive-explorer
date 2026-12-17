@@ -1,7 +1,7 @@
 {
   "name": "nikon-z50ii-explorer",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "test:watch": "vitest",
     "test:e2e": "node scripts/run-e2e.mjs",
     "evidence:refresh": "node scripts/refresh-evidence.mjs",
+    "portable": "node scripts/build-portable.mjs",
     "check": "vitest run && tsc --noEmit && vite build"
   },
   "dependencies": {

@@ -1,9 +1,21 @@
 # Nikon Z50II reference evidence map
 
-Last reviewed: 2026-08-25 (Asia/Shanghai).  This map is a modelling reference,
+Last reviewed: 2026-12-17 (Asia/Shanghai).  This map is a modelling reference,
 not Nikon manufacturing data or a repair instruction.  The source links below
 are official Nikon properties; their externally visible information is used as
 the dimensional and control-layout baseline.
+
+## December 2026 geometry pass
+
+| Evidence | Applied to the model | Limit |
+| --- | --- | --- |
+| [Nikon body diagrams](https://onlinemanual.nikonimglib.com/z50II/en/02-01.html) and [product photos](https://www.nikonusa.com/p/z50ii/1784/overview) | Handedness, Fn pair, stereo microphones, speaker, flash switch, rear controls, two upper audio jacks, lower micro HDMI and USB-C | No camera calibration or 3D survey. Control depths, grip transitions and clearances remain estimates. |
+| [Nikon monitor](https://onlinemanual.nikonimglib.com/z50II/en/02-02.html) | Side opening, self-portrait, low and high angles, rear-facing screen | Two-axis kinematic model. Joint center, stops and timing are illustrative. |
+| [Nikon specifications](https://onlinemanual.nikonimglib.com/z50II/en/15-08.html) | Nominal body 127 × 96.8 × 66.5 mm, 23.5 × 15.7 mm DX area, EN-EL25a envelope 34 × 50.5 × 18 mm, fixed sensor, vertical-travel shutter | Camera body target excludes accessory projections. Curtain linkage, number of blades, exposure timing and internal shapes are reconstructed. |
+| [Nikon Z system announcement](https://www.nikon.com/content/nikoncom/company/global/en/news/2018/0823_nikkor-z_01.html) | Z opening 55 mm and nominal flange distance 16 mm | No lens mesh, bayonet tolerance or mating certification. |
+| [SD Association](https://www.sdcard.org/developers/sd-standard-overview/) | Two contact rows of a full-size UHS-II card | Generic sample with simplified traces, pads and contacts. |
+
+Part IDs identify selectable assemblies, including groups of smaller pieces. Bodies, cuts, chips, conductive paths and finishes are original illustrative geometry. No third-party photographs, service drawings, repair PDFs or font files are bundled.
 
 ## Source register
 

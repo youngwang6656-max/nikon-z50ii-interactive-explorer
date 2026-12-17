@@ -154,7 +154,6 @@ test('guided disassembly restores the exact 16-element transforms of all 100 par
   console.log(`[acceptance] ${testInfo.project.name} browser ${browser.version()}`);
   const errors = captureUnexpectedErrors(page);
   await page.goto('/');
-  await page.getByTestId('load-all-modules').click();
   await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await expect(page.locator('[data-testid^="part-Z50II-"]')).toHaveCount(100);
   const root = page.locator('.app-shell');
@@ -175,7 +174,6 @@ test('final interaction workflow covers locks, free undo, visibility, cutaway, l
   const errors = captureUnexpectedErrors(page);
   await page.goto('/');
   await expect(page.getByText('参考级内部结构，非 Nikon 原厂 CAD')).toBeVisible();
-  await page.getByTestId('load-all-modules').click();
   await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await expect(page.locator('[data-testid^="part-Z50II-"]')).toHaveCount(100);
   await expect(page.locator('.module-group')).toHaveCount(8);
@@ -245,7 +243,6 @@ test('final recovery workflow retries a failed GLB without losing the working sc
   });
 
   await page.goto('/');
-  await page.getByTestId('load-all-modules').click();
   const retry = page.getByTestId('retry-08_io_flex_fasteners');
   await expect(retry).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => page.locator(
@@ -253,11 +250,14 @@ test('final recovery workflow retries a failed GLB without losing the working sc
   ).count()).toBe(8);
   await expect(page.locator('.module-group[data-status="failed"]')).toHaveCount(1);
   await expect(page.locator('.load-progress')).toHaveText('7 / 8');
+  await expect(page.locator('.viewer-host')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.hud-label')).toHaveText('PARTIAL 7 / 8');
   await retry.click();
   const moduleRow = page.locator('.module-group[data-module-id="08_io_flex_fasteners"]');
   await expect(moduleRow.locator('.module-status')).toContainText('已加载', { timeout: 30_000 });
   await expect(page.locator('.load-progress')).toHaveText('8 / 8');
   await expect(moduleRow).toHaveAttribute('data-retry-count', '1');
+  await expect(page.locator('.hud-label')).toHaveText('ASSEMBLED / HIGH');
   await expect(page.locator('[data-testid^="part-Z50II-"]')).toHaveCount(100);
   await page.screenshot({ path: `${evidenceDir}/task-16-browser-recovered.png` });
   expect(errors).toEqual([]);

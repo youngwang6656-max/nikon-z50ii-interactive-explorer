@@ -9,6 +9,37 @@ async function setRange(page: import('@playwright/test').Page, testId: string, v
   }, value);
 }
 
+test('highlights moving parts, allows inspection and reassembles from either slider', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
+  const root = page.locator('.app-shell');
+  const reverse = page.getByTestId('guided-reverse');
+  const before = await root.getAttribute('data-all-part-transform-basis');
+  expect(before).toBeTruthy();
+  await expect(reverse).toBeDisabled();
+  await setRange(page, 'guided-progress', 12);
+  const step = page.getByTestId('guided-parts');
+  await expect(step.locator('button')).toHaveCount(6);
+  await step.locator('button').first().click();
+  await expect(page.getByTestId('part-name-zh')).toContainText('螺钉');
+  await page.keyboard.press('Escape');
+  await expect(step.locator('button')).toHaveCount(6);
+  await setRange(page, 'global-explode', 1000);
+  await expect(reverse).toBeEnabled();
+  await reverse.click();
+  await expect(reverse).toHaveAccessibleName('暂停复装');
+  await expect.poll(async () => Number(await root.getAttribute('data-assembly-progress'))).toBeLessThan(1);
+  await reverse.click();
+  await expect(root).toHaveAttribute('data-guided-playback-active', 'false');
+  await setRange(page, 'guided-progress', 50);
+  await reverse.click();
+  await expect(root).toHaveAttribute('data-assembly-progress', '0');
+  await expect(root).toHaveAttribute('data-guided-playback-active', 'false');
+  await expect(reverse).toBeDisabled();
+  await expect(step).toHaveCount(0);
+  expect(await root.getAttribute('data-all-part-transform-basis')).toBe(before);
+});
+
 test('guided timeline moves forward and reverse, coordinates loading, and reassembles exactly', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -17,12 +48,14 @@ test('guided timeline moves forward and reverse, coordinates loading, and reasse
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/');
-  await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
+  await expect(page.locator('.viewer-host')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.hud-label')).toHaveText('ASSEMBLED / HIGH');
   const root = page.locator('.app-shell');
   await expect(root).toHaveAttribute('data-assembly-progress', '0');
   await expect(page.getByTestId('mode-guided')).toHaveValue('guided');
   await expect(page.getByTestId('guided-play')).toHaveAccessibleName('播放拆解序列');
-  await expect(page.getByTestId('guided-step-title')).toContainText('拆卸');
+  await expect(page.getByTestId('guided-step-title')).toContainText('移出六枚机壳螺钉');
   await expect(page.getByLabel('整体爆炸进度')).toBeVisible();
   await page.getByTestId('mode-guided').selectOption('free');
   await expect(root).toHaveAttribute('data-interaction-mode', 'free');
@@ -50,6 +83,7 @@ test('guided timeline moves forward and reverse, coordinates loading, and reasse
   await setRange(page, 'guided-progress', 1000);
   await expect(root).toHaveAttribute('data-assembly-progress', '1');
   await expect(page.locator('.timeline-count')).toHaveText('40 / 40');
+  await expect(page.locator('.hud-label')).toHaveText('EXPLODED / HIGH');
   await expect(page.getByTestId('part-progress-live')).toHaveText('100%');
   await expect(root).toHaveAttribute('data-camera-tween-active', 'false');
   await page.screenshot({ path: `${evidenceDir}/task-12-desktop-exploded.png` });
@@ -60,6 +94,7 @@ test('guided timeline moves forward and reverse, coordinates loading, and reasse
 
   await setRange(page, 'global-explode', 600);
   await expect(root).toHaveAttribute('data-assembly-progress', '0.6');
+  await expect(page.locator('.hud-label')).toHaveText('EXPLODE 60% / HIGH');
   await expect(page.getByTestId('part-progress-live')).toHaveText('60%');
   const atomicPlay = await page.getByTestId('guided-play').evaluate((button) => {
     (button as HTMLButtonElement).click();

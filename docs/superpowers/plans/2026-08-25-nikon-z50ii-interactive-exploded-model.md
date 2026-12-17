@@ -253,7 +253,7 @@ release/Z50II-Explorer/
 Run:
 
 ```powershell
-& 'C:\Users\WangYan\.cache\codex-runtimes\codex-primary-runtime\dependencies\bin\fallback\pnpm.cmd' install
+& (Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\bin\fallback\pnpm.cmd') install
 ```
 
 Expected: `pnpm-lock.yaml` is created and all pinned packages resolve.
@@ -262,7 +262,7 @@ Create `scripts/pnpm.ps1` so later tasks do not depend on a system-wide pnpm ins
 
 ```powershell
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$PnpmArgs)
-$pnpmExe = 'C:\Users\WangYan\.cache\codex-runtimes\codex-primary-runtime\dependencies\bin\fallback\pnpm.cmd'
+$pnpmExe = (Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\bin\fallback\pnpm.cmd')
 if (-not (Test-Path -LiteralPath $pnpmExe)) { throw 'Bundled pnpm runtime was not found.' }
 & $pnpmExe @PnpmArgs
 exit $LASTEXITCODE

@@ -45,16 +45,17 @@ test('measures the rebuilt viewer honestly at 1920x1080', async ({ page, browser
   for (let repetition = 0; repetition < REPETITIONS; repetition += 1) {
     const navigationStarted = performance.now();
     await page.goto('/');
-    await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+    const root = page.locator('.app-shell');
+    await expect(root).toHaveAttribute('data-initial-load-ms', /\d+/, { timeout: 30_000 });
+    await expect(page.locator('.module-group[data-module-id="01_chassis_front"]')).toHaveAttribute('data-status', 'ready');
+    await expect(page.locator('.module-group[data-module-id="02_outer_shell_controls"]')).toHaveAttribute('data-status', 'ready');
     const initialLoadMs = performance.now() - navigationStarted;
 
-    await page.getByTestId('quality-profile').selectOption('high');
-    const allLoadStarted = performance.now();
-    await page.getByTestId('load-all-modules').click();
     await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
-    const allModulesLoadMs = performance.now() - allLoadStarted;
+    await expect(page.locator('.viewer-host')).toHaveAttribute('aria-busy', 'false');
+    const allModulesLoadMs = performance.now() - navigationStarted;
+    await page.getByTestId('quality-profile').selectOption('high');
 
-    const root = page.locator('.app-shell');
     sceneMetrics = await root.evaluate((element) => {
       const rootElement = element as HTMLElement;
       const textureBytes = rootElement.dataset.textureBytes;
@@ -256,8 +257,8 @@ test('measures the rebuilt viewer honestly at 1920x1080', async ({ page, browser
       repetitions: REPETITIONS,
       cacheStates: 'Run 1 uses the fresh Playwright browser context HTTP cache (cold); runs 2-3 reload in the same context (warm). The preview server and operating-system file cache may already be warm.',
       summaryStatistic: 'Median of three per-run values, except minimumFullExplosionFps is the minimum observed across all three runs',
-      initialLoadDefinition: 'Navigation start until both preload modules report ready',
-      allModulesLoadDefinition: 'Load-all activation until all eight modules report ready',
+      initialLoadDefinition: 'Navigation start until both priority modules report ready',
+      allModulesLoadDefinition: 'Navigation start until all eight modules are automatically loaded and framed',
       orbitDefinition: 'Median requestAnimationFrame FPS during an active primary-button orbit, gated to frames no more than 100 ms after the latest pointer move; 180 pointer moves use a 10 ms minimum pacing delay across the measured interval, actual input duration is recorded, and post-input stationary frames are excluded',
       fullExplosionDefinition: 'Minimum requestAnimationFrame FPS while advancing the full-explosion slider across 90 frames',
       regressionFloors: {

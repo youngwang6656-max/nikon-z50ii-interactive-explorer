@@ -19,6 +19,28 @@ describe('manifest contract', () => {
     );
   });
 
+  it('checks presentation vectors and all articulated member references', () => {
+    const raw = structuredClone(exportedManifest);
+    raw.parts[0]!.presentationOffset[0] = NaN;
+    raw.articulations[0]!.axis = [1, 1, 1];
+    raw.articulations[0]!.partIds.push('Z50II-99-001');
+    raw.articulations.push(structuredClone(raw.articulations[1]!));
+    expect(validateManifest(raw).map((issue) => issue.code)).toEqual(
+      expect.arrayContaining(['shape', 'non-unit-axis', 'duplicate-id']),
+    );
+    expect(() => parseManifest(raw)).toThrow('unknown hinge member');
+  });
+
+  it('rejects invalid secondary LCD axes, ranges and unrelated members', () => {
+    const raw = structuredClone(exportedManifest);
+    const tilt = raw.articulations.find((entry) => entry.id === 'lcd')!.swivel!;
+    const original = structuredClone(tilt);
+    for (const patch of [{ axis:[0,1,0] }, { rangeDeg:[0,380] }, { partIds:['Z50II-02-001'] }]) {
+      Object.assign(tilt, original, patch);
+      expect(() => parseManifest(raw)).toThrow(/swivel/);
+    }
+  });
+
   it.each(['duplicate-id', 'missing-dependency', 'non-unit-axis', 'dependency-cycle'])
   ('rejects %s', (kind) => {
     const broken = structuredClone(fixture);

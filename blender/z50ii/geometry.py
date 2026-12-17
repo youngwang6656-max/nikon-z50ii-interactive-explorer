@@ -110,9 +110,10 @@ def panel(name, outline_mm, thickness_mm, location_mm, rotation_deg, collection,
     vertices = [(mm(x), -half_thickness, mm(z)) for x, z in outline]
     vertices += [(mm(x), half_thickness, mm(z)) for x, z in outline]
     count = len(outline)
-    faces = [tuple(range(count)), tuple(range(count, count * 2))]
+    # The XZ outline is viewed from -Y. Reverse the back face and connect the sidewalls.
+    faces = [tuple(range(count)), tuple(reversed(range(count, count * 2)))]
     faces += [
-        (index, (index + 1) % count, (index + 1) % count + count, index + count)
+        (index, index + count, (index + 1) % count + count, (index + 1) % count)
         for index in range(count)
     ]
     mesh = bpy.data.meshes.new(f"{name}_mesh")
@@ -125,43 +126,55 @@ def panel(name, outline_mm, thickness_mm, location_mm, rotation_deg, collection,
 
 
 def flex_cable(name, points_mm, width_mm, thickness_mm, collection, material):
-    points = [Vector(tuple(mm(value) for value in point)) for point in points_mm]
-    if len(points) < 2:
-        raise ValueError("A flex cable needs at least two points.")
-    half_width = mm(width_mm) / 2.0
-    half_thickness = mm(thickness_mm) / 2.0
-    vertices = []
-    for index, point in enumerate(points):
-        tangent = (points[min(index + 1, len(points) - 1)] - points[max(index - 1, 0)]).normalized()
-        sideways = tangent.cross(Vector((0.0, 0.0, 1.0)))
-        if sideways.length < 1e-9:
-            sideways = tangent.cross(Vector((0.0, 1.0, 0.0)))
-        sideways.normalize()
-        vertices.extend(
-            [
-                tuple(point - sideways * half_width - Vector((0.0, 0.0, half_thickness))),
-                tuple(point + sideways * half_width - Vector((0.0, 0.0, half_thickness))),
-                tuple(point - sideways * half_width + Vector((0.0, 0.0, half_thickness))),
-                tuple(point + sideways * half_width + Vector((0.0, 0.0, half_thickness))),
-            ]
-        )
-    faces = []
-    for index in range(len(points) - 1):
-        current = index * 4
-        following = (index + 1) * 4
-        faces.extend(
-            [
-                (current, following, following + 1, current + 1),
-                (current + 2, current + 3, following + 3, following + 2),
-                (current, current + 2, following + 2, following),
-                (current + 1, following + 1, following + 3, current + 3),
-            ]
-        )
-    mesh = bpy.data.meshes.new(f"{name}_mesh")
-    mesh.from_pydata(vertices, [], faces)
-    mesh.update()
-    obj = bpy.data.objects.new(name, mesh)
-    return _finish(obj, collection, material, min(thickness_mm * 0.4, 0.15), smooth=False)
+    """Sweep a thin, closed circuit and its parallel conductors around radiused folds."""
+    from .precision import bridge_faces, mesh_part
+    points = [Vector(p) for p in points_mm]
+    if len(points) < 2 or any((p-q).length < 1e-5 for p, q in zip(points, points[1:])):
+        raise ValueError("A flex needs distinct consecutive stations.")
+    path = [points[0]]
+    for p, q, r in zip(points,points[1:],points[2:]):
+        bend = min(2.15, (q-p).length*.40, (r-q).length*.40)
+        a = q+(p-q).normalized()*bend
+        b = q+(r-q).normalized()*bend
+        for j in range(7):
+            t=j/6
+            path.append(a*(1-t)**2 + q*2*(1-t)*t + b*t*t)
+    path.append(points[-1])
+    directions=[(q-p).normalized() for p,q in zip(path,path[1:])]
+    tangents=[directions[0]]+[(u+v).normalized() for u,v in zip(directions,directions[1:])]+[directions[-1]]
+    # Parallel transport keeps gauge constant even along vertical stretches.
+    previous=tangents[0]
+    across=previous.cross(Vector((0.,0.,1.)))
+    if across.length<.08:
+        across=Vector((1.,0.,0.))
+    frames=[]
+    for p, tangent in zip(path,tangents):
+        across=previous.rotation_difference(tangent) @ across
+        across=(across-tangent*across.dot(tangent)).normalized()
+        normal=tangent.cross(across).normalized()
+        frames.append((p,across,normal))
+        previous=tangent
+
+    def strip(x, z, width, thickness):
+        half=width*.5
+        gauge=thickness*.5
+        return [p+u*(x+a)+v*(z+b) for p,u,v in frames for a,b in
+                ((-half,-gauge),(half,-gauge),(half,gauge),(-half,gauge))]
+    faces = bridge_faces(4,len(frames),cap=True)
+    ribbon=mesh_part(name,strip(0,0,width_mm,thickness_mm),faces,None,material,
+                     bevel=min(.032,thickness_mm*.24),segments=2,collection=collection)
+    count=max(4,round(width_mm/.28))
+    pitch=width_mm/(count+1)
+    verts,polys=[],[]
+    for i in range(count):
+        index=len(verts)
+        verts.extend(strip((i-(count-1)/2)*pitch,thickness_mm*.5+.003,pitch*.47,.016))
+        polys.extend([tuple(index+j for j in face) for face in faces])
+    mesh_part(name+"_traces",verts,polys,ribbon,"copper_metal")
+    ribbon["traceCount"]=count
+    ribbon["widthMm"]=width_mm
+    ribbon["gaugeMm"]=thickness_mm
+    return ribbon
 
 
 def fastener(name, location_mm, rotation_deg, collection, material, head_mm=3.0, length_mm=5.0):

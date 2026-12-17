@@ -64,7 +64,7 @@ Environment generation and decoded-file QA:
 
 ```powershell
 scripts/run-blender.ps1 --background --factory-startup --python blender/render_environment.py
-scripts/run-blender.ps1 --background --factory-startup --python-expr 'import bpy, math; img=bpy.data.images.load(r"C:\Users\WangYan\Documents\ChatGPT\爆炸图\.worktrees\z50ii-interactive-model\public\assets\environment\studio-neutral-1k.hdr", check_existing=False); values=list(img.pixels); rgb=values[0::4]+values[1::4]+values[2::4]; print("HDR decoded QA: size", tuple(img.size), "channels", img.channels, "min_rgb", round(min(rgb),6), "max_rgb", round(max(rgb),6), "finite", all(math.isfinite(v) for v in rgb))'
+scripts/run-blender.ps1 --background --factory-startup --python-expr 'import bpy, math; img=bpy.data.images.load(r"public/assets/environment/studio-neutral-1k.hdr", check_existing=False); values=list(img.pixels); rgb=values[0::4]+values[1::4]+values[2::4]; print("HDR decoded QA: size", tuple(img.size), "channels", img.channels, "min_rgb", round(min(rgb),6), "max_rgb", round(max(rgb),6), "finite", all(math.isfinite(v) for v in rgb))'
 ```
 
 Result: both exit `0`; the HDR reports `(1024, 512)`, four decoded channels,

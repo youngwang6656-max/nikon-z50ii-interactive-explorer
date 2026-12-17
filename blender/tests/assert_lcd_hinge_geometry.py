@@ -8,7 +8,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 
-PIVOT_CENTER_MM = Vector((49.6, 35.15, -2.0))
+PIVOT_CENTER_MM = Vector((53.55, 39.75, -2.0))
 PIN_INTERVAL_MM = (-19.0, 15.0)
 INNER_INTERVALS_MM = ((-17.0, -8.0), (4.0, 13.0))
 OUTER_INTERVALS_MM = ((-7.6, 3.6),)

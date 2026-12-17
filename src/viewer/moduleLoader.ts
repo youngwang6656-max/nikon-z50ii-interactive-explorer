@@ -1,11 +1,14 @@
 import {
   Color,
+  ImageBitmapLoader,
+  Loader,
   LoadingManager,
   Material,
   Mesh,
   MeshStandardMaterial,
   Object3D,
   Texture,
+  TextureLoader,
 } from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -16,6 +19,7 @@ import type {
   ModuleManifest,
   QualityLevel,
 } from '../domain/manifest';
+import { assetUrl } from './assetUrl';
 import { disposeObjectTree } from './disposeObjectTree';
 
 export type ModuleStatus = 'idle' | 'loading' | 'ready' | 'failed';
@@ -183,8 +187,65 @@ function findFailedMaterials(
   return [...materials];
 }
 
+/** Share each decoded image across GLBs, while retaining per-material samplers. */
+export class ModuleTextureCache {
+  private readonly images = new Map<string, Promise<Texture>>();
+  private disposed = false;
+
+  constructor(private readonly decode: (url: string) => Promise<Texture | ImageBitmap>) {}
+
+  install(manager: LoadingManager, assetUrl: string): void {
+    const handler = new Loader<Texture>(manager);
+    handler.load = (url, onLoad, _onProgress, onError) => {
+      const href = new URL(url, assetUrl).href;
+      manager.itemStart(href);
+      this.getImage(href).then(
+        // Three shares GPU storage for compatible clones of the same Source.
+        // GLTFLoader can still set independent UV transforms and color spaces.
+        (texture) => onLoad(texture.clone()),
+        (error: unknown) => {
+          manager.itemError(href);
+          onError?.(error);
+        },
+      ).finally(() => { manager.itemEnd(href); });
+    };
+    manager.addHandler(/\.(?:png|webp|jpe?g)(?:[?#].*)?$/i, handler);
+  }
+
+  private getImage(href: string): Promise<Texture> {
+    if (this.disposed) return Promise.reject(new Error('Module texture cache was disposed'));
+    const cached = this.images.get(href);
+    if (cached) return cached;
+    const pending = this.decode(href)
+      .then((image) => image instanceof Texture ? image : new Texture(image))
+      .catch((error: unknown) => {
+        this.images.delete(href);
+        throw error;
+      });
+    this.images.set(href, pending);
+    return pending;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    for (const pending of this.images.values()) {
+      void pending.then((texture) => {
+        if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) {
+          texture.image.close();
+        }
+        texture.dispose();
+      }, () => undefined);
+    }
+    this.images.clear();
+  }
+}
+
 function createDefaultFetcher(): ModuleFetcher {
-  const dracoLoader = new DRACOLoader();
+  const dracoLoader = new DRACOLoader(new LoadingManager().setURLModifier(assetUrl));
+  const decoder = typeof createImageBitmap === 'function'
+    ? new ImageBitmapLoader(new LoadingManager())
+    : new TextureLoader(new LoadingManager());
+  const textures = new ModuleTextureCache((url) => decoder.loadAsync(assetUrl(url)));
   const baseUrl = new URL(import.meta.env.BASE_URL, document.baseURI);
   const decoderPath = URL.canParse('assets/draco/', import.meta.env.BASE_URL)
     ? new URL('assets/draco/', import.meta.env.BASE_URL).toString()
@@ -195,11 +256,13 @@ function createDefaultFetcher(): ModuleFetcher {
     const failedTextureUrls: string[] = [];
     const manager = new LoadingManager();
     manager.onError = (failedUrl) => { failedTextureUrls.push(failedUrl); };
+    manager.setURLModifier(assetUrl);
     const gltfLoader = new GLTFLoader(manager);
     gltfLoader.setDRACOLoader(dracoLoader);
     // Keeping the model URL absolute lets GLTFLoader resolve standards-compliant
     // external image URIs relative to the GLB itself in both Vite and offline builds.
     const resolvedUrl = new URL(url, baseUrl).toString();
+    textures.install(manager, resolvedUrl);
     const asset = await gltfLoader.loadAsync(resolvedUrl);
     return {
       ...asset,
@@ -212,7 +275,10 @@ function createDefaultFetcher(): ModuleFetcher {
       ),
     };
   };
-  fetcher.dispose = () => dracoLoader.dispose();
+  fetcher.dispose = () => {
+    dracoLoader.dispose();
+    textures.dispose();
+  };
   return fetcher;
 }
 

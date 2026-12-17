@@ -225,7 +225,15 @@ export function mountAssemblyTree(
         moduleRow.hidden = false;
         moduleRow.open = true;
       }
-      partButtons.get(partId)?.scrollIntoView({ block: 'nearest' });
+      // Keep the model in view on phones. Only scroll the parts pane itself.
+      const button = partButtons.get(partId);
+      if (button && host.scrollHeight > host.clientHeight) {
+        const box = button.getBoundingClientRect();
+        const pane = host.getBoundingClientRect();
+        const top = Math.max(pane.top, tools.getBoundingClientRect().bottom);
+        if (box.top < top) host.scrollTop += box.top - top;
+        else if (box.bottom > pane.bottom) host.scrollTop += box.bottom - pane.bottom;
+      }
     },
     setModuleStatus(moduleId, status, error, retryCount = 0, moduleQuality) {
       const row = moduleRows.get(moduleId);

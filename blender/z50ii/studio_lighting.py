@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import pi, sin, cos
 from mathutils import Vector
 import bpy
 
@@ -24,7 +25,14 @@ def _cyclorama() -> bpy.types.Object:
     if existing is not None:
         bpy.data.objects.remove(existing, do_unlink=True)
     x0, x1 = -0.75, 0.75
-    profile = ((-0.38, -0.054), (0.12, -0.054), (0.18, -0.035), (0.215, 0.015), (0.225, 0.12), (0.225, 0.31))
+    # The contact plane sits just below the raised rubber pads. Smooth
+    # tangency avoids the faceted sweep reflected in the brushed mount.
+    floor = -.04074
+    profile = [(-.84, floor), (.089, floor)]
+    for i in range(25):
+        t = i*pi/48
+        profile.append((.132 + .117*sin(t), floor + .117*(1-cos(t))))
+    profile.extend([(.249, .185), (.249, .82)])
     vertices = [(x, y, z) for y, z in profile for x in (x0, x1)]
     faces = [(index * 2, index * 2 + 1, index * 2 + 3, index * 2 + 2) for index in range(len(profile) - 1)]
     mesh = bpy.data.meshes.new("Studio_Cyclorama_mesh")
@@ -64,7 +72,7 @@ def setup_studio(scene: bpy.types.Scene | None = None) -> None:
     scene["referenceWorldStrength"] = 0.24
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = 0.0
+    scene.view_settings.exposure = -4.36
     if scene.world and scene.world.node_tree:
         background = scene.world.node_tree.nodes.get("Background")
         if background:

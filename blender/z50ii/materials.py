@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
-from math import cos, pi, sin
+from math import atan2, cos, pi, sin
 from pathlib import Path
 import shutil
 import struct
@@ -18,7 +18,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_TEXTURE_DIR = ROOT / "artifacts" / "textures"
 PUBLIC_TEXTURE_DIR = ROOT / "public" / "assets" / "textures"
-DECAL_LABELS = ("Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "SENSOR")
+DECAL_LABELS = ("Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "AUDIO")
 DECAL_KINDS = {
     "Nikon": "brand-wordmark",
     "Z50II": "model-wordmark",
@@ -29,18 +29,32 @@ DECAL_KINDS = {
     "USB": "usb-port-icon",
     "HDMI": "hdmi-port-icon",
     "MIC": "microphone-port-icon",
-    "SENSOR": "sensor-warning-icon",
+    "AUDIO": "headphone-port-icon",
 }
 
 MATERIAL_SPECS = {
-    "body_black": dict(color=(0.012, 0.015, 0.019, 1.0), metallic=0.12, roughness=0.48),
-    "grip_rubber": dict(color=(0.006, 0.008, 0.010, 1.0), metallic=0.0, roughness=0.72),
+    "silk_white": dict(color=(0.82, 0.835, 0.85, 1.0), metallic=0.02, roughness=0.48),
+    "silk_grey": dict(color=(0.31, 0.32, 0.33, 1.0), metallic=0.06, roughness=0.46),
+    "pcb_trace": dict(color=(0.044, 0.225, 0.094, 1.0), metallic=0.16, roughness=0.42),
+    "ceramic_tan": dict(color=(0.40, 0.25, 0.115, 1.0), metallic=0.0, roughness=0.52),
+    "solder": dict(color=(0.48, 0.52, 0.54, 1.0), metallic=0.78, roughness=0.29),
+    "mode_green": dict(color=(0.006, 0.45, 0.042, 1.0), metallic=0.02, roughness=0.52),
+    "cast_magnesium": dict(color=(0.165, 0.175, 0.188, 1.0), metallic=0.65, roughness=0.51),
+    "dark_anodized": dict(color=(0.034, 0.036, 0.040, 1.0), metallic=0.56, roughness=0.33),
+    "stray_light_trap": dict(color=(0.0035, 0.0037, 0.0042, 1.0), metallic=0.0, roughness=0.86),
+    "shutter_blade": dict(color=(0.034, 0.037, 0.043, 1.0), metallic=0.46, roughness=0.47),
+    "release_satin": dict(color=(0.024, 0.027, 0.030, 1.0), metallic=0.37, roughness=0.245),
+    "dial_black": dict(color=(0.016, 0.017, 0.019, 1.0), metallic=0.17, roughness=0.395),
+    "body_black": dict(color=(0.012, 0.0134, 0.0152, 1.0), metallic=0.12, roughness=0.48),
+    "grip_rubber": dict(color=(0.0092, 0.0098, 0.0106, 1.0), metallic=0.0, roughness=0.647),
     "mount_metal": dict(color=(0.42, 0.46, 0.50, 1.0), metallic=1.0, roughness=0.22),
     "brushed_shield": dict(color=(0.31, 0.34, 0.37, 1.0), metallic=0.9, roughness=0.38),
     "pcb_green": dict(color=(0.018, 0.135, 0.061, 1.0), metallic=0.04, roughness=0.46),
     "pcb_black": dict(color=(0.006, 0.008, 0.011, 1.0), metallic=0.05, roughness=0.39),
-    "sensor_glass": dict(color=(0.018, 0.075, 0.090, 1.0), metallic=0.12, roughness=0.055, transmission=0.12, coat=0.35),
-    "display_glass": dict(color=(0.006, 0.020, 0.030, 1.0), metallic=0.08, roughness=0.07, transmission=0.12, coat=0.35),
+    "sensor_glass": dict(color=(0.022, 0.056, 0.071, 1.0), metallic=0.34, roughness=0.142, transmission=0.075, coat=0.24),
+    "eyecup_rubber": dict(color=(0.008, 0.009, 0.010, 1.0), metallic=0.0, roughness=0.63),
+    "eyepiece_coat": dict(color=(0.018, 0.012, 0.006, 1.0), metallic=0.24, roughness=0.10, coat=0.36),
+    "display_glass": dict(color=(0.0032, 0.0039, 0.0049, 1.0), metallic=0.08, roughness=0.14, transmission=0.04, coat=0.25),
     "flex_amber": dict(color=(0.55, 0.205, 0.018, 1.0), metallic=0.24, roughness=0.40),
     "button_black": dict(color=(0.009, 0.012, 0.015, 1.0), metallic=0.04, roughness=0.43),
     "white_decal": dict(color=(0.92, 0.94, 0.96, 1.0), metallic=0.0, roughness=0.32),
@@ -116,6 +130,13 @@ def _create_material(name: str) -> bpy.types.Material:
     _set_input(principled, "Coat Weight", spec.get("coat", 0.0))
     _set_input(principled, "Coat Roughness", 0.08)
     _set_input(principled, "IOR", 1.49)
+    if name in ("silk_grey", "silk_white", "mode_green"):
+        material.use_backface_culling = True
+    if name == "stray_light_trap":
+        _set_input(principled, "Specular IOR Level", 0.07)
+        _set_input(principled, "IOR", 1.2)
+    if name == "grip_rubber":
+        _set_input(principled, "Specular IOR Level", 0.34)
     if name == "sensor_glass":
         # Blender 4.5 exposes glTF-exportable thin-film/iridescence controls on
         # the one Principled node. A 420 nm layer gives the low-roughness sensor
@@ -254,13 +275,15 @@ def _atlas_pixels(width: int, height: int) -> bytearray:
             line(center_x, center_y + 38, center_x, center_y + 82, 5)
             line(center_x - 48, center_y + 82, center_x + 48, center_y + 82, 5)
             text("MIC", center_x - 53, center_y + 112, 6)
-        else:
-            # Sensor warning: outlined hazard triangle and exclamation mark.
-            triangle = ((center_x, center_y - 132), (center_x + 125, center_y + 94), (center_x - 125, center_y + 94))
-            for start, end in zip(triangle, triangle[1:] + triangle[:1]):
-                line(*start, *end, 7)
-            line(center_x, center_y - 58, center_x, center_y + 28, 8)
-            paint(center_x, center_y + 62, 9)
+        elif label == "AUDIO":
+            # Headphone outline and distinct left/right earpads on the upper flap.
+            for k in range(100):
+                a = pi * k / 99
+                paint(round(center_x + 102*cos(a)), round(center_y + 8 - 103*sin(a)), 9)
+            for side in (-1, 1):
+                x = center_x + side * 102
+                line(x, center_y + 8, x, center_y + 80, 9)
+                line(x-side*20, center_y+20, x-side*20, center_y+92, 16)
     return pixels
 
 
@@ -283,11 +306,12 @@ def _save_webp(png_path: Path, webp_path: Path) -> None:
         bpy.data.images.remove(image)
 
 
+SURFACE_REVISION = 2
 BAKE_SPECS = {
     "body-black-normal-2k.png": (2048, "NORMAL", 0.48, 0.025, 54.0, 0.08),
     "body-black-roughness-2k.png": (2048, "EMIT", 0.48, 0.025, 54.0, 0.08),
-    "grip-rubber-normal-2k.png": (2048, "NORMAL", 0.72, 0.055, 18.0, 0.16),
-    "grip-rubber-roughness-2k.png": (2048, "EMIT", 0.72, 0.055, 18.0, 0.16),
+    "grip-rubber-normal-2k.png": (2048, "NORMAL", 0.647, 0.096, 25.0, 0.205),
+    "grip-rubber-roughness-2k.png": (2048, "EMIT", 0.647, 0.096, 25.0, 0.205),
     "internal-metal-roughness-1k.png": (1024, "EMIT", 0.38, 0.045, 42.0, 0.06),
 }
 
@@ -298,6 +322,8 @@ def _bake_manifest_is_current(path: Path) -> bool:
     try:
         manifest = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        return False
+    if manifest.get("surfaceRevision") != SURFACE_REVISION:
         return False
     if manifest.get("engine") != "CYCLES" or manifest.get("operator") != "bpy.ops.object.bake":
         return False
@@ -313,6 +339,76 @@ def _bake_manifest_is_current(path: Path) -> bool:
         if records[filename].get("sha256") != sha256(texture.read_bytes()).hexdigest():
             return False
     return True
+
+
+def _grip_pressure_field(tree, uv, scale):
+    """Tile a gently warped, rounded cellular relief with finer moulding pores.
+
+    Each cell covers about a millimetre on the physical TPE surface. Blend
+    neighbouring evaluations near the UV seams so the repeats have no ridge.
+    """
+    link = tree.links.new
+    def node(kind):
+        return tree.nodes.new("ShaderNode" + kind)
+
+    def lerp(first, second, factor):
+        blend = node("MixRGB")
+        if isinstance(factor, float):
+            blend.inputs["Fac"].default_value = factor
+        else:
+            link(factor, blend.inputs["Fac"])
+        link(first, blend.inputs[1])
+        link(second, blend.inputs[2])
+        return blend.outputs[0]
+
+    def field(x, y):
+        offset = node("VectorMath")
+        offset.operation = "ADD"
+        link(uv, offset.inputs[0])
+        offset.inputs[1].default_value = (-x, -y, 0)
+        def grain(frequency, detail):
+            n = node("TexNoise")
+            n.noise_dimensions = "2D"
+            n.inputs["Scale"].default_value = frequency
+            n.inputs["Detail"].default_value = detail
+            n.inputs["Roughness"].default_value = .55
+            link(offset.outputs[0], n.inputs["Vector"])
+            return n
+        warp = grain(scale * 1.42, 2.4)
+        pores = grain(scale * 4.52, 2.3)
+        deform = node("VectorMath")
+        deform.operation = "SCALE"
+        link(warp.outputs["Color"], deform.inputs[0])
+        deform.inputs["Scale"].default_value = .029
+        add = node("VectorMath")
+        add.operation = "ADD"
+        link(offset.outputs[0], add.inputs[0])
+        link(deform.outputs[0], add.inputs[1])
+        cells = node("TexVoronoi")
+        cells.voronoi_dimensions = "2D"
+        cells.feature = "DISTANCE_TO_EDGE"
+        cells.inputs["Scale"].default_value = scale
+        cells.inputs["Randomness"].default_value = .98
+        link(add.outputs[0], cells.inputs["Vector"])
+        shoulders = node("MapRange")
+        shoulders.interpolation_type = "SMOOTHSTEP"
+        shoulders.inputs["From Min"].default_value = .004
+        shoulders.inputs["From Max"].default_value = .219
+        link(cells.outputs["Distance"], shoulders.inputs["Value"])
+        relief = lerp(shoulders.outputs[0], warp.outputs["Fac"], .26)
+        return lerp(relief, pores.outputs["Fac"], .23)
+
+    split = node("SeparateXYZ")
+    link(uv, split.inputs[0])
+    def seam(axis):
+        v = node("MapRange")
+        v.interpolation_type = "SMOOTHSTEP"
+        v.inputs["From Min"].default_value = .842
+        v.inputs["From Max"].default_value = .991
+        link(split.outputs[axis], v.inputs[0])
+        return v.outputs[0]
+    xs, ys = seam("X"), seam("Y")
+    return lerp(lerp(field(0, 0), field(1, 0), xs), lerp(field(0, 1), field(1, 1), xs), ys)
 
 
 def _bake_surface_maps() -> None:
@@ -361,19 +457,21 @@ def _bake_surface_maps() -> None:
             material.node_tree.links.new(texcoord.outputs["UV"], mapping.inputs["Vector"])
             material.node_tree.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
             material.node_tree.links.new(principled.outputs["BSDF"], output.inputs["Surface"])
+            rubber = filename.startswith("grip-rubber")
+            signal = _grip_pressure_field(material.node_tree, mapping.outputs["Vector"], scale) if rubber else noise.outputs["Fac"]
             if pass_type == "NORMAL":
                 bump = nodes.new("ShaderNodeBump")
                 bump.inputs["Strength"].default_value = bump_strength
-                bump.inputs["Distance"].default_value = 0.08
-                material.node_tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+                bump.inputs["Distance"].default_value = .031 if rubber else .11
+                material.node_tree.links.new(signal, bump.inputs["Height"])
                 material.node_tree.links.new(bump.outputs["Normal"], principled.inputs["Normal"])
             else:
                 value_range = nodes.new("ShaderNodeMapRange")
                 value_range.inputs["From Min"].default_value = 0.0
                 value_range.inputs["From Max"].default_value = 1.0
-                value_range.inputs["To Min"].default_value = center - amplitude
-                value_range.inputs["To Max"].default_value = center + amplitude
-                material.node_tree.links.new(noise.outputs["Fac"], value_range.inputs["Value"])
+                value_range.inputs["To Min"].default_value = center + amplitude if rubber else center - amplitude
+                value_range.inputs["To Max"].default_value = center - amplitude if rubber else center + amplitude
+                material.node_tree.links.new(signal, value_range.inputs["Value"])
                 material.node_tree.links.new(value_range.outputs["Result"], principled.inputs["Emission Color"])
                 principled.inputs["Emission Strength"].default_value = 1.0
 
@@ -391,7 +489,8 @@ def _bake_surface_maps() -> None:
             texture = SOURCE_TEXTURE_DIR / filename
             records[filename] = {
                 "passType": pass_type,
-                "sourceNodes": ["ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise"],
+                "sourceNodes": ["ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise"]
+                    + (["ShaderNodeTexVoronoi", "ShaderNodeMapRange", "ShaderNodeMixRGB"] if rubber else []),
                 "sha256": sha256(texture.read_bytes()).hexdigest(),
             }
             print(f"Cycles-baked {filename}: {size}x{size}, pass={pass_type}")
@@ -411,11 +510,46 @@ def _bake_surface_maps() -> None:
 
     manifest = {
         "engine": "CYCLES",
+        "surfaceRevision": SURFACE_REVISION,
         "operator": "bpy.ops.object.bake",
         "blenderVersion": ".".join(str(value) for value in bpy.app.version),
         "maps": records,
     }
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _write_filter_tint(path):
+    """Substrate tint of the DX optical stack, without light or specularities.
+
+    A shallow non-uniformity of the film is represented on the substrate.
+    The Principled thin film and coat provide the moving reflections.
+    """
+    from math import exp
+    width, height = 384, 256
+    def row(j):
+        data = bytearray()
+        v = (j + .5)/height - .5
+        for i in range(width):
+            u = (i + .5)/width - .5
+            a = 5.95*(u - .7*v + .46*(u*u + v*v)) - .28
+            strength = 1 - .27*(1-exp(-6.2*(u*u + v*v)))
+            r = 66 + 33*cos(a) + 11*v
+            g = 105 - 26*cos(a-.41) + 15*u
+            b = 141 + 19*cos(a-1.18) - 36*u
+            data.extend(round(c*strength) for c in (r, g, b))
+        return bytes(data)
+    _write_png(path, width, height, 3, row)
+
+
+def _project_filter(obj):
+    layer = obj.data.uv_layers.active or obj.data.uv_layers.new()
+    layer.name = "OpticalGate"
+    mesh = obj.data
+    w = max(abs(v.co.x) for v in mesh.vertices)*2
+    h = max(abs(v.co.z) for v in mesh.vertices)*2
+    for loop in mesh.loops:
+        p = mesh.vertices[loop.vertex_index].co
+        layer.data[loop.index].uv = (.5 + p.x/w, .5 + p.z/h)
 
 
 def ensure_texture_assets() -> None:
@@ -424,7 +558,8 @@ def ensure_texture_assets() -> None:
     PUBLIC_TEXTURE_DIR.mkdir(parents=True, exist_ok=True)
     _bake_surface_maps()
     _write_atlas(SOURCE_TEXTURE_DIR / "decal-atlas-2k.png")
-    for name in (*BAKE_SPECS, "decal-atlas-2k.png"):
+    _write_filter_tint(SOURCE_TEXTURE_DIR / "optical-stack.png")
+    for name in (*BAKE_SPECS, "decal-atlas-2k.png", "optical-stack.png"):
         source = SOURCE_TEXTURE_DIR / name
         public = PUBLIC_TEXTURE_DIR / name
         shutil.copyfile(source, public)
@@ -435,6 +570,8 @@ def _image_node(material: bpy.types.Material, filename: str, *, non_color: bool 
     path = SOURCE_TEXTURE_DIR / filename
     image = bpy.data.images.get(filename) or bpy.data.images.load(str(path))
     image.name = filename
+    if not image.packed_file:
+        image.pack()
     image.filepath = f"//textures/{filename}"
     if non_color:
         image.colorspace_settings.name = "Non-Color"
@@ -447,8 +584,8 @@ def _image_node(material: bpy.types.Material, filename: str, *, non_color: bool 
 
 def _wire_surface_maps() -> None:
     for key, normal_name, roughness_name, strength in (
-        ("body_black", "body-black-normal-2k.png", "body-black-roughness-2k.png", 0.08),
-        ("grip_rubber", "grip-rubber-normal-2k.png", "grip-rubber-roughness-2k.png", 0.16),
+        ("body_black", "body-black-normal-2k.png", "body-black-roughness-2k.png", 0.76),
+        ("grip_rubber", "grip-rubber-normal-2k.png", "grip-rubber-roughness-2k.png", 1.76),
     ):
         material = bpy.data.materials[key]
         principled = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
@@ -462,6 +599,12 @@ def _wire_surface_maps() -> None:
     principled = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
     texture = _image_node(material, "internal-metal-roughness-1k.png"); texture.location = (-520, 80)
     material.node_tree.links.new(texture.outputs["Color"], principled.inputs["Roughness"])
+    filter_mat = bpy.data.materials["sensor_glass"]
+    shader = next(n for n in filter_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    filter_tint = _image_node(filter_mat, "optical-stack.png", non_color=False)
+    filter_tint.location = (-530, 320)
+    filter_tint.extension = "EXTEND"
+    filter_mat.node_tree.links.new(filter_tint.outputs["Color"], shader.inputs["Base Color"])
     decal = bpy.data.materials["white_decal"]
     principled = next(node for node in decal.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
     texture = _image_node(decal, "decal-atlas-2k.png", non_color=False); texture.location = (-520, 40)
@@ -531,29 +674,71 @@ def _decal_mesh(label: str, center, size, outward, collection, parent, surface_n
     return obj
 
 
+def _metric_uv(obj, role: str) -> None:
+    """Metric box projection, with a continuous cylindrical seam behind the grip."""
+    if obj.get("metricUV"):
+        return
+    mesh = obj.data
+    uv = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")
+    coords = [obj.matrix_world @ v.co for v in mesh.vertices]
+    period = {"grip_rubber": .024, "body_black": .036, "brushed_shield": .047}[role]
+    grip = obj.name == "Z50II-02-002_grip_rubber"
+    normal_matrix = obj.matrix_world.inverted_safe().transposed().to_3x3()
+    for poly in mesh.polygons:
+        n = normal_matrix @ poly.normal
+        major = max(range(3), key=lambda i: abs(n[i]))
+        a,b = ((1,2), (0,2), (0,1))[major]
+        sign = -1 if n[major] * (-1 if major == 1 else 1) < 0 else 1
+        if grip and major != 2:
+            # The longitudinal join is kept in the grip-to-body joint.
+            angles = [atan2(coords[i].y+.014, coords[i].x+.056) - pi/2 for i in poly.vertices]
+            angles = [value % (2*pi) for value in angles]
+            crosses = max(angles) - min(angles) > pi
+            for i, angle in zip(poly.loop_indices, angles):
+                if crosses and angle < pi:
+                    angle += 2*pi
+                p = coords[mesh.loops[i].vertex_index]
+                uv.data[i].uv = (4 * angle / (2*pi), p.z / period)
+        else:
+            for i in poly.loop_indices:
+                p = coords[mesh.loops[i].vertex_index]
+                uv.data[i].uv = (p[a] * sign / period, p[b] / period)
+    obj["metricUV"] = True
+    obj["surfacePeriodMm"] = period * 1000
+
+
 def create_decals() -> None:
+    # The legends are tessellated outlines on their actual moving hosts.
+    # Reserve raster decals for the four connector pictograms. Do not print
+    # an artificial warning sign on the photosensitive area.
     for obj in list(bpy.data.objects):
-        if obj.name.startswith("Z50II_Decal_"): bpy.data.objects.remove(obj, do_unlink=True)
-    decal_collection = bpy.data.collections.get("Z50II_Decals")
-    if decal_collection is None:
-        decal_collection = bpy.data.collections.new("Z50II_Decals")
-        bpy.context.scene.collection.children.link(decal_collection)
-    parts = {obj.get("partId"): obj for obj in bpy.data.objects if obj.get("partId")}
-    layouts = (
-        ("Nikon", (0.003, 0.0160, 0.0548), (0.0180, 0.0040), (0, 0, 1), "Z50II-02-003", "Z50II_evf_housing"),
-        ("Z50II", (-0.0410, -0.0001, 0.0140), (0.0120, 0.0028), (0, -1, 0), "Z50II-02-001", None),
-        ("MENU", (-0.0390, 0.0369, 0.0180), (0.0034, 0.0010), (0, 1, 0), "Z50II-07-008", None),
-        ("DISP", (-0.0390, 0.03745, -0.0075), (0.0038, 0.0010), (0, 1, 0), "Z50II-07-011", None),
-        ("ISO", (-0.0380, 0.0160, 0.0381), (0.0070, 0.0025), (0, 0, 1), "Z50II-02-003", None),
-        ("MODE", (0.0350, 0.0180, 0.04045), (0.0120, 0.0120), (0, 0, 1), "Z50II-02-014", None),
-        ("USB", (0.05675, 0.0135, 0.0130), (0.0045, 0.0025), (1, 0, 0), "Z50II-02-008", None),
-        ("HDMI", (0.05675, 0.0185, 0.0070), (0.0055, 0.0024), (1, 0, 0), "Z50II-02-008", None),
-        ("MIC", (0.05675, 0.0160, -0.0105), (0.0060, 0.0030), (1, 0, 0), "Z50II-02-009", None),
-        ("SENSOR", (0.0, 0.0124, 0.0045), (0.0040, 0.0030), (0, -1, 0), "Z50II-03-010", None),
-    )
-    for label, center, size, outward, part_id, surface_name in layouts:
-        parent = parts.get(part_id)
-        _decal_mesh(label, center, size, outward, decal_collection, parent, surface_name)
+        if obj.get("usesAtlas"):
+            bpy.data.objects.remove(obj, do_unlink=True)
+    decals = bpy.data.collections.get("Z50II_Decals")
+    if decals is None:
+        decals = bpy.data.collections.new("Z50II_Decals")
+        bpy.context.scene.collection.children.link(decals)
+    parts = {obj["partId"]: obj for obj in bpy.data.objects if obj.get("partId")}
+    for label, name in (("Nikon", "Z50II_Decal_Nikon"), ("Z50II", "Z50II_Decal_Z50II"),
+                        ("MENU", "Z50II_rear_ink_MENU"), ("DISP", "Z50II_rear_ink_DISP"),
+                        ("ISO", "Z50II_Decal_ISO"), ("MODE", "Z50II_Decal_MODE")):
+        obj = bpy.data.objects[name]
+        obj["decalLabel"] = label
+        obj["decalKind"] = DECAL_KINDS[label]
+        host = obj.parent
+        while host and not host.get("partId"):
+            host = host.parent
+        obj["attachedPartId"] = host["partId"]
+        obj["projectionMethod"] = "host-bound vector lettering"
+        obj["brandReferenceOnly"] = label in {"Nikon", "Z50II"}
+    for label,y,z,w,h,pid in (
+        ("MIC",16.10,13.17,8.69,6.81,8),
+        ("AUDIO",16.10,6.47,7.18,7.54,8),
+        ("HDMI",16.02,-6.72,7.44,4.12,9),
+        ("USB",16.02,-13.75,6.31,4.33,9),
+    ):
+        _decal_mesh(label,(.05709,y*.001,z*.001),(w*.001,h*.001),(1,0,0),
+                    decals,parts[f"Z50II-02-{pid:03d}"])
 
 
 def apply_material_system() -> None:
@@ -563,6 +748,16 @@ def apply_material_system() -> None:
     fallback = bpy.data.materials["body_black"]
     for obj in bpy.data.objects:
         if obj.type == "MESH" and not obj.data.materials: assign_material(obj, fallback)
+    bpy.context.view_layer.update()
+    for obj in bpy.data.objects:
+        if obj.type != "MESH" or not obj.active_material:
+            continue
+        role = obj.active_material.name
+        if role in {"body_black","grip_rubber","brushed_shield"}:
+            _metric_uv(obj, role)
+        elif role == "sensor_glass":
+            _project_filter(obj)
     create_decals()
+    bpy.context.view_layer.update()
     for obj in bpy.data.objects:
         if obj.get("partId"): obj["assembledMatrix"] = [value for row in obj.matrix_world for value in row]

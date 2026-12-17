@@ -16,12 +16,13 @@ from z50ii.scene import build_scene
 
 
 SILHOUETTE_VIEWS = {
-    "front": (0.01, -0.36, 0.005),
-    "rear": (0.01, 0.39, 0.005),
-    "left": (-0.39, 0.02, 0.005),
-    "right": (0.41, 0.02, 0.005),
-    "top": (0.01, 0.02, 0.42),
-    "three-quarter": (0.25, -0.30, 0.19),
+    "front": (0,-1,0),
+    "rear": (0,1,0),
+    "left": (-1,0,0),
+    "right": (1,0,0),
+    "top": (0,0,1),
+    "bottom": (0,0,-1),
+    "three-quarter": (.64,-1,.47),
 }
 
 FINAL_MODULE_COUNTS = {
@@ -58,59 +59,54 @@ def verify_final_catalog() -> None:
 verify_core_internal_catalog = verify_final_catalog
 
 
-def _point_at(obj: bpy.types.Object, target: tuple[float, float, float]) -> None:
-    obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
-
-
-def _studio_light(name: str, location: tuple[float, float, float], energy: float, size: float) -> None:
-    data = bpy.data.lights.new(name=name, type="AREA")
-    data.energy = energy
-    data.shape = "DISK"
-    data.size = size
-    light = bpy.data.objects.new(name, data)
-    light.location = location
-    bpy.context.scene.collection.objects.link(light)
-    _point_at(light, (0.005, 0.008, 0.004))
-
-
 def render_silhouette_views(output_dir: Path) -> None:
-    """Render six deterministic inspection views of the assembled exterior."""
+    """Orthographic reference on a transparent ground. Use in a disposable process."""
+    from mathutils import Quaternion
+    from math import pi
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
-    scene.render.resolution_x = 720
-    scene.render.resolution_y = 720
+    scene.frame_set(1)
+    for marker in scene.timeline_markers:
+        marker.camera = None
+    for obj in scene.objects:
+        if obj.get("studioAsset"):
+            obj.hide_render = True
+        if obj.type == "LIGHT":
+            obj.animation_data_clear()
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = int(os.getenv("Z50II_ORTHO_SAMPLES", "32"))
+    scene.cycles.use_denoising = True
+    scene.cycles.adaptive_threshold = .035
+    scene.render.resolution_x = scene.render.resolution_y = int(os.getenv("Z50II_ORTHO_SIZE", "1080"))
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.color_depth = "8"
-    scene.render.film_transparent = False
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = 0.0
-    if scene.world and scene.world.node_tree:
-        background = scene.world.node_tree.nodes.get("Background")
-        if background is not None:
-            background.inputs["Color"].default_value = (0.018, 0.022, 0.028, 1.0)
-            background.inputs["Strength"].default_value = 0.12
-
-    camera_data = bpy.data.cameras.new("Z50II_Silhouette_Camera")
-    camera_data.type = "ORTHO"
-    camera_data.ortho_scale = 0.158
-    camera_data.lens = 70.0
-    camera = bpy.data.objects.new("Z50II_Silhouette_Camera", camera_data)
+    scene.render.film_transparent = True
+    scene.view_settings.exposure = -4.12
+    data = bpy.data.cameras.new("Z50II_Silhouette_Camera")
+    data.type = "ORTHO"
+    data.ortho_scale = .157
+    data.clip_start = .0001
+    data.clip_end = 5
+    camera = bpy.data.objects.new(data.name, data)
     scene.collection.objects.link(camera)
     scene.camera = camera
-
-    _studio_light("Z50II_Key", (0.24, -0.28, 0.25), 22.0, 0.18)
-    _studio_light("Z50II_Fill", (-0.24, -0.12, 0.10), 10.0, 0.22)
-    _studio_light("Z50II_Rim", (-0.08, 0.28, 0.24), 28.0, 0.16)
-
     output_dir.mkdir(parents=True, exist_ok=True)
-    target = (0.006, 0.010, 0.005)
-    for view_name, location in SILHOUETTE_VIEWS.items():
-        camera.location = location
-        _point_at(camera, target)
-        camera_data.ortho_scale = 0.158 if view_name != "three-quarter" else 0.175
-        scene.render.filepath = str(output_dir / f"{view_name}.png")
+    target = Vector((-.00673,.0048,.00891))
+    lights = [(o, o.location.copy()) for o in scene.objects if o.type=="LIGHT"]
+    for name, direction in SILHOUETTE_VIEWS.items():
+        view = Vector(direction).normalized()
+        camera.location = target + view * .45
+        if name in ('top', 'bottom'):
+            rotation = Quaternion((1,0,0), 0 if name == 'top' else pi)
+        else:
+            rotation = (-view).to_track_quat('-Z','Y')
+        camera.rotation_euler = rotation.to_euler()
+        # Keep the light relative to the camera's right and up vectors.
+        for light, pos in lights:
+            light.location = target + rotation @ Vector((pos.x,pos.z,-pos.y))
+            light.rotation_euler = (target-light.location).to_track_quat("-Z","Y").to_euler()
+        data.ortho_scale = .165 if name == "three-quarter" else .157
+        scene.render.filepath = str(output_dir / f"{name}.png")
         bpy.ops.render.render(write_still=True)
 
 

@@ -87,9 +87,11 @@ try {
     }
     Set-Content -LiteralPath (Join-Path $fixture 'artifacts\z50ii_master.blend') -Value 'blend'
     Set-Content -LiteralPath (Join-Path $fixture 'artifacts\textures\texture.png') -Value 'texture'
-    Set-Content -LiteralPath (Join-Path $fixture 'artifacts\renders\assembled-studio.png') -Value 'render'
-    Set-Content -LiteralPath (Join-Path $fixture 'artifacts\renders\exploded-studio.png') -Value 'render'
-    foreach ($view in @('front', 'left', 'rear', 'right', 'three-quarter', 'top')) {
+    foreach ($shot in @('assembled', 'exploded', 'articulated', 'ports', 'battery', 'selfie', 'tilt', 'exposure', 'electronics', 'optical', 'curtains', 'rear')) {
+        Set-Content -LiteralPath (Join-Path $fixture "artifacts\renders\$shot-studio.png") -Value 'render'
+    }
+    Set-Content -LiteralPath (Join-Path $fixture 'artifacts\renders\old-preview.png') -Value 'old'
+    foreach ($view in @('bottom', 'front', 'left', 'rear', 'right', 'three-quarter', 'top')) {
         Set-Content -LiteralPath (Join-Path $fixture "artifacts\renders\silhouette\$view.png") -Value 'render'
     }
     Set-Content -LiteralPath (Join-Path $fixture 'artifacts\validation\acceptance.md') -Value '# acceptance'
@@ -117,6 +119,10 @@ try {
         $timestamps = @($archiveReader.Entries | ForEach-Object { $_.LastWriteTime.DateTime.ToString('yyyy-MM-ddTHH:mm:ss') } | Sort-Object -Unique)
         Assert-Equal $timestamps @('2000-01-01T00:00:00') 'ZIP entry timestamps were not normalized.'
         $entryNames = @($archiveReader.Entries | ForEach-Object FullName)
+        $renderEntries = @($entryNames | Where-Object { $_ -like 'Z50II-Explorer/renders/*' })
+        if ($renderEntries.Count -ne 19 -or $renderEntries -like '*old-preview*') {
+            throw "Only the current 12 studio and 7 silhouette renders should be shipped."
+        }
         $ordinalNames = [System.Collections.Generic.List[string]]::new()
         $entryNames | ForEach-Object { $ordinalNames.Add($_) }
         $ordinalNames.Sort([System.StringComparer]::Ordinal)
@@ -196,10 +202,41 @@ exit 0
         'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_internal_geometry.py',
         'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_removal_motion.py',
         'blender --background artifacts/z50ii_master.blend --python blender/render_environment.py',
+        'blender --background --factory-startup --python blender/build_master.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/validate_scene.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_access.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_castings.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_control_modules.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_electronics_detail.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_exterior_detail_contract.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_exterior_modules.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_facade.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_finishing.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_flex_routes.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_internal_modules.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_lcd_hinge_geometry.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_metric_uv.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_optical_fidelity.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_power_detail.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_rear_detail.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_shutter.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_solid_normals.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_builder_kernel.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_internal_rebuild_idempotence.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_exterior_future_compatible.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_presentation.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_staging.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_framing.py',
+        'blender --background --factory-startup --python blender/tests/assert_precision_lettering.py',
+        'blender --background --factory-startup --python blender/tests/assert_build_save_guard.py',
+        'blender --background --factory-startup --python blender/tests/assert_export_cleanup.py',
         'blender --background artifacts/z50ii_master.blend --python blender/render_reference.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/render_details.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/render_orthographic.py',
+        'blender --background artifacts/z50ii_master.blend --python blender/tests/assert_materials_lighting.py',
         'blender --background artifacts/z50ii_master.blend --python blender/export_modules.py',
         'blender --background --factory-startup --python blender/tests/assert_exports.py',
-        'pnpm test', 'pnpm build', 'pnpm test:e2e'
+        'pnpm test', 'pnpm build', 'pnpm portable', 'pnpm test:e2e'
     )
     Assert-Equal (Get-Content -LiteralPath $log) $expectedOrder 'One-command build order is incorrect.'
 
@@ -212,6 +249,8 @@ exit 0
         throw "build-all.ps1 did not stop at the first nonzero command: $($stoppedOrder -join ' | ')"
     }
 
+    $bundledNodeExe = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe'
+    $expectedNode = (& $bundledNodeExe --version).Trim()
     $previousPath = $env:PATH
     try {
         $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -222,7 +261,7 @@ exit 0
         $env:PATH = $previousPath
     }
     $pnpmOutput | ForEach-Object { Write-Host $_ }
-    if ($pnpmExit -ne 0 -or ($pnpmOutput -join "`n") -notmatch '^v24\.19\.0') {
+    if ($pnpmExit -ne 0 -or $expectedNode -notmatch '^v24\.\d+\.\d+$' -or $pnpmOutput -notcontains $expectedNode) {
         throw "scripts/pnpm.ps1 did not self-provision bundled Node from a fresh PATH (exit $pnpmExit)."
     }
     Write-Output 'Release workflow behavioral tests passed.'

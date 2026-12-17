@@ -21,6 +21,22 @@ export interface CameraControlsTarget {
 export interface SelectionHit {
   readonly object: Object3D;
   readonly distance: number;
+  readonly point?: Vector3;
+  readonly face?: { materialIndex: number } | null | undefined;
+}
+
+// Three's CPU ray tests include triangles removed by a material clip plane.
+// Apply the same signed half-space as the fragment shader before picking.
+export function isRenderedHit({ object, point, face }: SelectionHit): boolean {
+  if (!(object instanceof Mesh)) return false;
+  const material: import('three').Material = Array.isArray(object.material)
+    ? object.material[face?.materialIndex ?? 0] : object.material;
+  if (!material?.visible) return false;
+  const planes = material.clippingPlanes;
+  if (!point || !planes?.length) return true;
+  return material.clipIntersection
+    ? planes.some(p => p.distanceToPoint(point) >= 0)
+    : planes.every(p => p.distanceToPoint(point) >= 0);
 }
 
 export interface SelectionControllerOptions {
@@ -109,6 +125,16 @@ export class SelectionController {
     return () => this.listeners.delete(listener);
   }
 
+  highlightStep(ids: readonly string[]): void {
+    if (this.disposed || this.selectedPartId) return;
+    const outlined = this.outlinePass.selectedObjects;
+    outlined.length = 0;
+    for (const id of ids) {
+      const part = this.partIndex.get(id);
+      if (part && isEffectivelyVisible(part, this.assemblyRoot)) outlined.push(part);
+    }
+  }
+
   select(partId: string | null): void {
     if (this.disposed) return;
     const selected = partId ? this.partIndex.get(partId) : undefined;
@@ -139,15 +165,15 @@ export class SelectionController {
     );
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hit = this.intersect(this.raycaster, this.camera, this.assemblyRoot)
-      .find(({ object }) =>
-        object instanceof Mesh && isEffectivelyVisible(object, this.assemblyRoot),
+      .find((candidate) =>
+        isRenderedHit(candidate) && isEffectivelyVisible(candidate.object, this.assemblyRoot),
       );
     const partId = hit ? nearestPartId(hit.object, this.assemblyRoot) : null;
     this.select(partId);
     return this.selectedPartId;
   }
 
-  focus(partId: string): boolean {
+  focus(partId: string, outward?: readonly [number, number, number]): boolean {
     if (this.disposed) return false;
     const object = this.partIndex.get(partId);
     if (!object) return false;
@@ -163,6 +189,19 @@ export class SelectionController {
     const direction = this.camera.position.clone().sub(sphere.center);
     if (direction.lengthSq() < 1e-8) direction.set(1, 0.65, 1);
     direction.normalize();
+    if (outward) {
+      // A rear screw viewed from the front is buried under the entire body.
+      // Keep the outward vector oblique enough to project a draggable arrow.
+      const axis = new Vector3(...outward).normalize();
+      const facing = direction.dot(axis);
+      if (axis.lengthSq() && (facing < .72 || facing > .96)) {
+        const tangent = Math.abs(axis.y) > .8
+          ? new Vector3(.24, 0, .4)
+          : new Vector3(.32, .35, .29);
+        tangent.addScaledVector(axis, -axis.dot(tangent)).setLength(.47);
+        direction.copy(axis).add(tangent).normalize();
+      }
+    }
     this.camera.position.copy(sphere.center).addScaledVector(direction, distance);
     this.camera.near = Math.max(0.001, distance / 100);
     this.camera.far = Math.max(2, distance * 50);

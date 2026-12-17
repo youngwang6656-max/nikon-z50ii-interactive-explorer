@@ -16,10 +16,18 @@ test('inspection tools compose reversibly and expose six fitted camera presets',
 
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto('/');
-  await expect(page.locator('.load-progress')).toHaveText('2 / 8', { timeout: 30_000 });
+  await expect(page.locator('.load-progress')).toHaveText('8 / 8', { timeout: 30_000 });
   await selectPart(page, 'Z50II-02-001');
 
   const root = page.locator('.app-shell');
+  const focusDuringTween = await root.evaluate((element) => {
+    const shell = element as HTMLElement;
+    shell.querySelector<HTMLButtonElement>('[data-testid="camera-preset-rear"]')!.click();
+    const started = shell.dataset.cameraTweenActive;
+    shell.querySelector<HTMLButtonElement>('[data-action="focus"]')!.click();
+    return { started, afterFocus: shell.dataset.cameraTweenActive };
+  });
+  expect(focusDuringTween).toEqual({ started: 'true', afterFocus: 'false' });
   for (const preset of ['front', 'rear', 'left', 'right', 'top', 'three-quarter']) {
     const button = page.getByTestId(`camera-preset-${preset}`);
     await expect(button).toBeVisible();

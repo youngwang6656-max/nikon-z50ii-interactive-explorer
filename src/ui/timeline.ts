@@ -14,6 +14,7 @@ export interface TimelineViewModel {
 export interface TimelineCallbacks {
   onModeChange(mode: TimelineMode): void;
   onTogglePlay(): void;
+  onReverse?(): void;
   onPrevious(): void;
   onNext(): void;
   onSeek(normalizedTime: number): void;
@@ -50,12 +51,16 @@ export function createTimelineViewModel(
 ): TimelineViewModel {
   const currentStep = snapshot.currentStep;
   return {
-    title: currentStep?.titleZh ?? '装配完成',
-    subtitle: currentStep?.titleEn ?? 'Assembly ready',
+    title: snapshot.reversing && currentStep
+      ? '复装' + currentStep.titleZh.replace(/^(移出|分离|拔出)/, '')
+      : currentStep?.titleZh ?? '装配完成',
+    subtitle: snapshot.reversing && currentStep
+      ? 'Refit ' + currentStep.titleEn.replace(/^Remove /, '')
+      : currentStep?.titleEn ?? 'Assembly ready',
     count: formatCount(snapshot.completedStepCount, totalSteps),
     progressPercent: snapshot.normalizedTime * 100,
-    playLabel: snapshot.isPlaying ? '暂停拆解序列' : '播放拆解序列',
-    playText: snapshot.isPlaying ? '暂停' : '播放',
+    playLabel: snapshot.isPlaying && !snapshot.reversing ? '暂停拆解序列' : '播放拆解序列',
+    playText: snapshot.isPlaying && !snapshot.reversing ? '暂停' : '播放',
   };
 }
 
@@ -73,7 +78,11 @@ export function mountTimeline(
   const stepSubtitle = element('span', 'timeline-step-en', 'Guided disassembly');
   headingCopy.append(title, stepSubtitle);
   const count = element('span', 'timeline-count', formatCount(0, manifest.steps.length));
-  heading.append(index, headingCopy, count);
+  const reverse = element('button', 'timeline-button timeline-reverse', '逆序复装');
+  reverse.type = 'button';
+  reverse.dataset.testid = 'guided-reverse';
+  reverse.title = '从当前进度逆序复装，速度为拆解的两倍';
+  heading.append(index, headingCopy, reverse, count);
 
   const controls = element('div', 'timeline-controls');
   const modeLabel = element('label', 'timeline-mode-label', '模式');
@@ -145,6 +154,11 @@ export function mountTimeline(
   const applyControlState = (): void => {
     const free = currentMode === 'free';
     freeMode.setAttribute('aria-pressed', String(free));
+    const reversing = Boolean(lastSnapshot?.reversing);
+    reverse.disabled = free || !callbacks.onReverse || (lastSnapshot?.normalizedTime ?? 0) <= 0;
+    reverse.textContent = reversing ? '暂停复装' : '逆序复装';
+    reverse.setAttribute('aria-pressed', String(reversing));
+    stepSubtitle.textContent = reversing ? 'Reassembly · 2×' : 'Guided disassembly';
     play.disabled = free;
     progress.disabled = free;
     previous.disabled = free || (lastSnapshot?.normalizedTime ?? 0) <= 0;
@@ -156,6 +170,7 @@ export function mountTimeline(
     applyControlState();
     callbacks.onModeChange(currentMode);
   };
+  const handleReverse = (): void => callbacks.onReverse?.();
   const handlePlay = (): void => callbacks.onTogglePlay();
   const handleFreeMode = (): void => {
     if (currentMode === 'free') return;
@@ -172,6 +187,7 @@ export function mountTimeline(
   modeSelect.addEventListener('change', handleModeChange);
   freeMode.addEventListener('click', handleFreeMode);
   play.addEventListener('click', handlePlay);
+  reverse.addEventListener('click', handleReverse);
   previous.addEventListener('click', handlePrevious);
   next.addEventListener('click', handleNext);
   progress.addEventListener('input', handleSeek);
@@ -191,7 +207,7 @@ export function mountTimeline(
       count.textContent = model.count;
       play.textContent = model.playText;
       play.setAttribute('aria-label', model.playLabel);
-      play.setAttribute('aria-pressed', String(snapshot.isPlaying));
+      play.setAttribute('aria-pressed', String(snapshot.isPlaying && !snapshot.reversing));
       progress.value = String(Math.round(snapshot.normalizedTime * 1000));
       progress.setAttribute('aria-valuetext', `${model.count}，${model.title}`);
       explode.value = String(Math.round((globalExplodeProgress ?? snapshot.normalizedTime) * 1000));
@@ -209,6 +225,7 @@ export function mountTimeline(
       modeSelect.removeEventListener('change', handleModeChange);
       freeMode.removeEventListener('click', handleFreeMode);
       play.removeEventListener('click', handlePlay);
+      reverse.removeEventListener('click', handleReverse);
       previous.removeEventListener('click', handlePrevious);
       next.removeEventListener('click', handleNext);
       progress.removeEventListener('input', handleSeek);

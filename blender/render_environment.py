@@ -61,6 +61,18 @@ def configure_render(scene: bpy.types.Scene) -> None:
 
 def render_environment() -> None:
     scene = bpy.context.scene
+    # Do not feed the previous packed panorama back into the new bake.
+    scene.frame_set(1)
+    # The presentation timeline binds two cameras. The panorama must also
+    # stay active when Cycles evaluates frame 1 at the start of rendering.
+    for marker in scene.timeline_markers:
+        marker.camera = None
+    tree = scene.world.node_tree
+    bg = tree.nodes["Background"]
+    for link in list(bg.inputs["Color"].links):
+        tree.links.remove(link)
+    bg.inputs["Color"].default_value = (0.055, 0.060, 0.068, 1.0)
+    bg.inputs["Strength"].default_value = .12
     lights = {}
     for name in LIGHT_NAMES:
         light = bpy.data.objects.get(name)

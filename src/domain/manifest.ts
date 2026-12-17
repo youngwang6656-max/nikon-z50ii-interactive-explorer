@@ -20,6 +20,8 @@ export interface PartManifest {
   step: number;
   explodeAxis: Vec3;
   explodeDistance: number;
+  presentationOffset?: Vec3;
+  presentationPath?: Vec3[];
   dependsOn: string[];
   isReferenceGeometry: boolean;
 }
@@ -32,12 +34,42 @@ export interface DisassemblyStep {
   cameraPreset: string;
 }
 
+export const HINGE_IDS = ['lcd', 'flash', 'ports', 'battery'] as const;
+export type HingeId = typeof HINGE_IDS[number];
+
+export interface Swivel {
+  origin: Vec3;
+  axis: Vec3;
+  rangeDeg: readonly [number,number];
+  partIds: string[];
+}
+
+export interface Articulation {
+  swivel?: Swivel;
+  id: HingeId;
+  origin: Vec3;
+  axis: Vec3;
+  angleDeg: number;
+  partIds: string[];
+}
+
+export interface ShutterStudy {
+  first: number;
+  last: number;
+  fps: number;
+  curtainIds: readonly [string, string];
+  stops: readonly Vec3[];
+  profilesMm: readonly Vec3[];
+}
+
 export interface AssemblyManifest {
   schemaVersion: 1;
   product: { name: 'Nikon Z50II'; disclaimerZh: string; disclaimerEn: string };
   modules: ModuleManifest[];
   parts: PartManifest[];
   steps: DisassemblyStep[];
+  articulations?: Articulation[];
+  shutterStudy?: ShutterStudy;
 }
 
 export interface ValidationIssue {
@@ -53,6 +85,9 @@ const isRecord = (value: unknown): value is ManifestRecord =>
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
+
+const isVector = (value: unknown): value is Vec3 =>
+  Array.isArray(value) && value.length === 3 && value.every(isFiniteNumber);
 
 const isInteger = (value: unknown): value is number =>
   isFiniteNumber(value) && Number.isInteger(value);
@@ -143,7 +178,14 @@ export function validateManifest(raw: unknown): ValidationIssue[] {
     requireBoolean(part.isReferenceGeometry, `${path}.isReferenceGeometry`);
     if (!isStringArray(part.dependsOn)) addIssue('shape', `${path}.dependsOn`, 'must be an array of strings');
 
-    if (!Array.isArray(part.explodeAxis) || part.explodeAxis.length !== 3 || !part.explodeAxis.every(isFiniteNumber)) {
+    if (part.presentationOffset !== undefined && !isVector(part.presentationOffset)) {
+      addIssue('shape', `${path}.presentationOffset`, 'must be a three-element numeric vector');
+    }
+    if (part.presentationPath !== undefined && (!isVector(part.presentationOffset)
+      || !Array.isArray(part.presentationPath) || !part.presentationPath.every(isVector))) {
+      addIssue('shape', `${path}.presentationPath`, 'invalid intermediate displacement');
+    }
+    if (!isVector(part.explodeAxis)) {
       addIssue('shape', `${path}.explodeAxis`, 'must be a three-element numeric vector');
     } else {
       const [x, y, z] = part.explodeAxis;
@@ -151,6 +193,62 @@ export function validateManifest(raw: unknown): ValidationIssue[] {
       if (Math.abs(length - 1) > 1e-4) addIssue('non-unit-axis', `${path}.explodeAxis`, 'must have unit length');
     }
   });
+
+  if (raw.articulations !== undefined && requireArray(raw.articulations, 'articulations')) {
+    const usedHinges = new Set<string>();
+    const hingedParts = new Set<string>();
+    raw.articulations.forEach((joint, i) => {
+      const path = `articulations[${i}]`;
+      if (!isRecord(joint) || !HINGE_IDS.some((id) => id === joint.id)
+        || typeof joint.id !== 'string' || !isVector(joint.origin) || !isVector(joint.axis)
+        || !isFiniteNumber(joint.angleDeg) || Math.abs(joint.angleDeg) > 180
+        || !isStringArray(joint.partIds) || !joint.partIds.length) {
+        addIssue('shape', path, 'invalid hinge, travel or part list');
+        return;
+      }
+      if (Math.abs(Math.hypot(...joint.axis) - 1) > 1e-4) {
+        addIssue('non-unit-axis', path, 'hinge axis must have unit length');
+      }
+      if (joint.swivel !== undefined) {
+        const swivel = joint.swivel;
+        const members = new Set(joint.partIds);
+        const primary = joint.axis;
+        if (joint.id !== 'lcd' || !isRecord(swivel) || !isVector(swivel.origin) || !isVector(swivel.axis)
+          || Math.abs(Math.hypot(...swivel.axis) - 1) > 1e-4
+          || Math.abs(swivel.axis.reduce((n,x,i) => n + x * primary[i]!, 0)) > 1e-4
+          || !Array.isArray(swivel.rangeDeg) || swivel.rangeDeg.length !== 2
+          || !swivel.rangeDeg.every(isFiniteNumber) || swivel.rangeDeg[0] !== -90 || swivel.rangeDeg[1] !== 180
+          || !isStringArray(swivel.partIds) || !swivel.partIds.length
+          || new Set(swivel.partIds).size !== swivel.partIds.length
+          || swivel.partIds.some((id) => !members.has(id))) {
+          addIssue('shape', path + '.swivel', 'invalid swivel, range or members');
+        }
+      }
+      if (usedHinges.has(joint.id)) addIssue('duplicate-id', path, 'repeated hinge');
+      usedHinges.add(joint.id);
+      for (const id of joint.partIds) {
+        if (!partIds.has(id)) addIssue('shape', path, `unknown hinge member ${id}`);
+        if (hingedParts.has(id)) addIssue('duplicate-id', path, `repeated hinge member ${id}`);
+        hingedParts.add(id);
+      }
+    });
+  }
+
+  if (raw.shutterStudy !== undefined) {
+    const model = raw.shutterStudy;
+    if (!isRecord(model) || !isInteger(model.first) || !isInteger(model.last)
+      || model.last <= model.first || !isInteger(model.fps) || model.fps <= 0
+      || !isStringArray(model.curtainIds) || model.curtainIds.length !== 2
+      || new Set(model.curtainIds).size !== 2 || model.curtainIds.some((id) => !partIds.has(id))
+      || !Array.isArray(model.profilesMm) || model.profilesMm.length !== 7
+      || !model.profilesMm.every(isVector) || !Array.isArray(model.stops) || model.stops.length < 2
+      || !model.stops.every(isVector)
+      || model.stops[0]![0] !== 0 || model.stops.at(-1)![0] !== model.last - model.first
+      || model.stops.some(([frame,a,b], i, rows) => !isInteger(frame) || (i > 0 && rows[i-1]![0] >= frame)
+        || Math.min(a,b) < 0 || Math.max(a,b) > 2)) {
+      addIssue('shape', 'shutterStudy', 'invalid shutter blade, part, frame or travel profile');
+    }
+  }
 
   const stepNumbers = new Set<number>();
   steps.forEach((step, index) => {

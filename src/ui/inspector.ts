@@ -1,5 +1,5 @@
 import type { AssemblyState } from '../domain/assemblyState';
-import type { AssemblyManifest } from '../domain/manifest';
+import type { AssemblyManifest, HingeId } from '../domain/manifest';
 import type { CutawayAxis } from '../viewer/cutawayController';
 import type { LightingPreset } from '../viewer/lightingController';
 
@@ -10,6 +10,7 @@ export interface InspectorViewModel {
   descriptionZh: string;
   descriptionEn: string;
   step: number;
+  travel: string;
   reconstructionLabel: string;
   dependencies: string[];
   progressLabel: string;
@@ -27,6 +28,8 @@ export interface InspectorCallbacks {
   onCutawayAxis(axis: CutawayAxis): void;
   onCutawayOffset(offset: number): void;
   onLightingPreset(preset: LightingPreset): void;
+  onHingeToggle?(id: HingeId): void;
+  onLcdPitch?(degrees: number, immediate: boolean): void;
   onCameraPreset(preset: string): void;
   onResetSelection(): void;
   onProgressGesture(
@@ -34,6 +37,8 @@ export interface InspectorCallbacks {
     progress: number,
     phase: 'begin' | 'preview' | 'commit' | 'cancel',
   ): void;
+  onPartLesson?(partId: string, practice: boolean): void;
+  onInspectStepPart?(partId: string): void;
   onSelectDependency(partId: string): void;
   onUndoMove(): void;
   onResetAssembly(): void;
@@ -41,8 +46,11 @@ export interface InspectorCallbacks {
 
 export interface InspectorController {
   select(partId: string | null): void;
+  showStep?(ids: readonly string[]): void;
   updateAssemblyState(state: AssemblyState): void;
   setFreeMode(enabled: boolean): void;
+  setHingeState?(id: HingeId, open: boolean): void;
+  setLcdAngle?(degrees: number, ready: boolean): void;
   abortProgressGesture(): void;
   setActionState(state: { hidden: boolean; isolated: boolean; transparent: boolean }): void;
   dispose(): void;
@@ -56,7 +64,13 @@ export function createInspectorViewModel(
   const part = manifest.parts.find((candidate) => candidate.partId === partId);
   if (!part) return null;
   const parts = new Map(manifest.parts.map((candidate) => [candidate.partId, candidate]));
+  // Directions are relative to the photographer looking at the rear LCD.
+  const [x, y, z] = part.explodeAxis;
+  const side = x > 0 ? '左' : x < 0 ? '右' : '';
+  const depth = z > 0 ? '前' : z < 0 ? '后' : '';
+  const height = y > 0 ? '上' : y < 0 ? '下' : '';
   return {
+    travel: '向' + side + depth + height + ' · ' + Number((part.explodeDistance * 1000).toFixed(2)) + ' mm',
     partId,
     nameZh: part.nameZh,
     nameEn: part.nameEn,
@@ -103,7 +117,7 @@ export function mountInspector(
   heading.append(node('span', 'panel-index', '02'), title, node('span', 'panel-meta', 'INSPECTOR'));
   const content = node('div', 'inspector-content');
   const inspectionTools = node('section', 'inspection-tools');
-  inspectionTools.setAttribute('aria-label', '剖切、照明与相机视图');
+  inspectionTools.setAttribute('aria-label', '活动部件、剖切、照明与相机视图');
   const toolsTitle = node('h3', 'inspection-tools-title', '检查工具 / Inspection');
   const visibilityReset = node('button', 'inspector-action inspection-wide', '重置可见性');
   visibilityReset.type = 'button';
@@ -119,7 +133,7 @@ export function mountInspector(
   cutawayAxis.dataset.testid = 'cutaway-axis';
   cutawayAxis.setAttribute('aria-label', '剖切轴');
   for (const axis of ['x', 'y', 'z'] as const) {
-    const option = node('option', '', axis.toUpperCase());
+    const option = node('option', '', { x:'X · 左右', y:'Y · 上下', z:'Z · 前后' }[axis]);
     option.value = axis;
     cutawayAxis.append(option);
   }
@@ -132,11 +146,17 @@ export function mountInspector(
   cutawayOffset.value = '0';
   cutawayOffset.dataset.testid = 'cutaway-offset';
   cutawayOffset.setAttribute('aria-label', '剖切面有符号偏移');
+  const offsetText = (): void => {
+    const millimeters = Math.round(Number(cutawayOffset.value) * 1000);
+    cutawayOffset.setAttribute('aria-valuetext', millimeters + ' 毫米');
+    cutawayToggle.textContent = cutawayEnabled ? '剖切 ' + millimeters + ' mm' : '剖切';
+  };
   const lightingPreset = node('select', 'inspection-select inspection-wide');
   lightingPreset.dataset.testid = 'lighting-preset';
   lightingPreset.setAttribute('aria-label', '照明预设');
   for (const [value, label] of [
-    ['studio', '摄影棚 / Studio'],
+    ['studio', '浅灰摄影棚 / Studio'],
+    ['dark', '深色摄影棚 / Dark'],
     ['inspection', '检查 / Inspection'],
   ] as const) {
     const option = node('option', '', label);
@@ -146,7 +166,7 @@ export function mountInspector(
   const cameraViews = node('div', 'camera-preset-grid');
   for (const [value, label] of [
     ['front', '前'], ['rear', '后'], ['left', '左'],
-    ['right', '右'], ['top', '顶'], ['three-quarter', '3/4'],
+    ['right', '右'], ['top', '顶'], ['bottom', '底'], ['three-quarter', '3/4'], ['assembled', '整机'],
   ] as const) {
     const button = node('button', 'camera-preset', label);
     button.type = 'button';
@@ -156,8 +176,72 @@ export function mountInspector(
     button.setAttribute('aria-label', `${label}视图`);
     cameraViews.append(button);
   }
+  const hinges = node('div', 'inspection-tool-row hinge-row');
+  const hingeButtons = new Map<HingeId, HTMLButtonElement>();
+  const names = {
+    lcd: ['展开屏幕', '收回屏幕'], flash: ['弹起闪光灯', '收起闪光灯'],
+    ports: ['打开接口盖', '合上接口盖'], battery: ['打开电池仓', '合上电池仓'],
+  } as const;
+  const hints = {
+    lcd: '向外展开 180° 后，可调节屏幕俯仰角', flash: '绕灯头轴转动 72°',
+    ports: '旋转至侧面，打开音频和数据接口盖 110°', battery: '旋转至底部，打开电池与存储卡仓盖 96°',
+  } as const;
+  hinges.setAttribute('role', 'group');
+  hinges.setAttribute('aria-label', '机身活动部件');
+  for (const { id } of manifest.articulations ?? []) {
+    const button = node('button', 'inspector-action', names[id][0]);
+    button.type = 'button';
+    button.dataset.testid = button.dataset.action = `hinge-${id}`;
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => callbacks.onHingeToggle?.(id));
+    hinges.append(button);
+    hingeButtons.set(id, button);
+  }
+  const swivel = node('div', 'lcd-swivel');
+  swivel.hidden = true;
+  swivel.setAttribute('role', 'group');
+  swivel.setAttribute('aria-label', '屏幕朝向');
+  const angle = node('input', 'lcd-angle');
+  angle.type = 'range';
+  angle.dataset.testid = 'lcd-angle';
+  angle.setAttribute('aria-label', '屏幕俯仰角');
+  angle.step = '1';
+  const tilt = manifest.articulations?.find((joint) => joint.id === 'lcd')?.swivel;
+  const [minPitch, maxPitch] = tilt?.rangeDeg ?? [-90, 180];
+  angle.min = String(minPitch);
+  angle.max = String(maxPitch);
+  angle.value = '0';
+  angle.addEventListener('input', () => callbacks.onLcdPitch?.(Number(angle.value), true));
+  const degrees = node('span', 'lcd-degrees', '0°');
+  degrees.setAttribute('aria-hidden', 'true');
+  const angles = node('div', 'lcd-slider');
+  angles.append(angle, degrees);
+  swivel.append(angles);
+  const stops = new Map<number, HTMLButtonElement>();
+  for (const [key, label, value] of [
+    ['front', '自拍', 0], ['up', '朝上', 90], ['down', '朝下', -90], ['rear', '朝后', 180],
+  ] as const) {
+    const button = node('button', 'inspector-action', label);
+    button.type = 'button';
+    button.dataset.testid = `lcd-${key}`;
+    button.title = `${label} · ${value}°`;
+    button.addEventListener('click', () => callbacks.onLcdPitch?.(value, false));
+    swivel.append(button);
+    stops.set(value, button);
+  }
+  if (tilt) hinges.append(swivel);
+  const updateHinges = (assembly: AssemblyState): void => {
+    const moved = Object.values(assembly.progress).some((n) => n > 0);
+    hingeButtons.forEach((button, id) => {
+      if (button.disabled !== moved) button.disabled = moved;
+      const hint = moved ? '复装机身后可操作' : hints[id];
+      if (button.title !== hint) button.title = hint;
+    });
+  };
+  updateHinges(state);
   inspectionTools.append(
     toolsTitle,
+    ...(hingeButtons.size ? [hinges] : []),
     visibilityReset,
     cutawayRow,
     cutawayOffset,
@@ -171,10 +255,22 @@ export function mountInspector(
   );
   root.append(heading, content, inspectionTools, footer);
   host.replaceChildren(root);
+  // Keep a single set of accessible controls, in reach of the model on a
+  // touch display. The same buttons retain their pressed state on rotation.
+  const compact = typeof matchMedia !== 'undefined' ? matchMedia('(max-width: 980px)') : null;
+  const stage = host.closest?.('.app-shell')?.querySelector('.viewer-region');
+  const placeHinges = (): void => {
+    if (!hingeButtons.size || !stage) return;
+    if (compact?.matches) stage.append(hinges);
+    else visibilityReset.before(hinges);
+  };
+  compact?.addEventListener('change', placeHinges);
+  placeHinges();
   let currentPartId: string | null = null;
   let currentAssemblyState = state;
   let freeMode = false;
   let cutawayEnabled = false;
+  offsetText();
   let activeProgressGesture: {
     readonly partId: string;
     readonly startProgress: number;
@@ -204,6 +300,9 @@ export function mountInspector(
     const model = createInspectorViewModel(manifest, currentAssemblyState, currentPartId);
     const list = content.querySelector<HTMLUListElement>('[data-testid="dependency-warning"]');
     if (!model || !list) return;
+    const signature = currentPartId + '/' + model.missingDependencies.map((p) => p.partId).join(',');
+    if (list.dataset.signature === signature) return;
+    list.dataset.signature = signature;
     if (model.missingDependencies.length === 0) {
       list.replaceChildren(node(
         'li',
@@ -227,7 +326,27 @@ export function mountInspector(
     list.dataset.locked = 'true';
   };
 
+  let stepIds: readonly string[] = [];
   const renderEmpty = (): void => {
+    if (stepIds.length) {
+      const group = node('section', 'guided-parts');
+      group.dataset.testid = 'guided-parts';
+      group.append(node('h3', '', '本步部件 · 选择后暂停并定位'));
+      for (const id of stepIds) {
+        const part = manifest.parts.find((p) => p.partId === id);
+        if (!part) continue;
+        const button = node('button', '', part.nameZh);
+        button.type = 'button';
+        button.title = part.nameEn;
+        button.append(node('span', '', id.replace(/^Z50II-/, '')));
+        button.addEventListener('click', () => callbacks.onInspectStepPart?.(id));
+        group.append(button);
+      }
+      content.className = 'inspector-content';
+      content.replaceChildren(group);
+      content.scrollTop = 0;
+      return;
+    }
     content.className = 'inspector-content inspector-empty';
     content.replaceChildren(
       node('span', 'inspector-glyph', '⌖'),
@@ -253,8 +372,20 @@ export function mountInspector(
     const descriptionZh = node('p', 'inspector-description-zh', model.descriptionZh);
     const descriptionEn = node('p', 'inspector-description-en', model.descriptionEn);
     const metrics = node('dl', 'inspector-metrics');
-    metrics.append(node('dt', '', '拆解步骤'), node('dd', '', String(model.step).padStart(2, '0')));
-    const progressTerm = node('dt', '', '当前爆炸进度');
+    const lesson = node('div', 'part-lesson');
+    const guide = node('button', 'inspector-action', '查看第 ' + String(model.step).padStart(2, '0') + ' 步');
+    const practise = node('button', 'inspector-action', '单件练习');
+    guide.type = practise.type = 'button';
+    guide.dataset.testid = guide.dataset.action = 'part-guide';
+    practise.dataset.testid = practise.dataset.action = 'part-practice';
+    guide.title = '跳到轴向移出完成的时刻，继续播放可查看后续步骤';
+    practise.title = '切换至自由拆解，重置进度并移开之前步骤的零件';
+    lesson.append(guide, practise);
+    const travel = node('dd', 'part-travel', model.travel);
+    travel.dataset.testid = 'part-travel';
+    travel.title = '从机背看向前方，教学行程不代表真实装配公差';
+    metrics.append(node('dt', '', '示意行程'), travel);
+    const progressTerm = node('dt', '', '拆解进度');
     const progressControl = node('dd', 'part-progress-control');
     progressControl.setAttribute('role', 'group');
     progressControl.setAttribute('aria-label', `${model.nameZh}拆解进度控制`);
@@ -300,7 +431,7 @@ export function mountInspector(
       button.setAttribute('aria-label', ariaLabel);
       actions.append(button);
     }
-    content.replaceChildren(identity, zh, en, descriptionZh, descriptionEn, metrics, dependencies, actions);
+    content.replaceChildren(identity, zh, en, lesson, descriptionZh, descriptionEn, metrics, dependencies, actions);
     updateDependencyWarning();
   };
   const handleClick = (event: MouseEvent): void => {
@@ -316,6 +447,7 @@ export function mountInspector(
       cutawayEnabled = !cutawayEnabled;
       cutawayToggle.classList.toggle('is-active', cutawayEnabled);
       cutawayToggle.setAttribute('aria-pressed', String(cutawayEnabled));
+      offsetText();
       callbacks.onCutawayToggle(cutawayEnabled);
       return;
     }
@@ -346,7 +478,11 @@ export function mountInspector(
       return;
     }
     if (!currentPartId) return;
-    if (action === 'focus') callbacks.onFocus(currentPartId);
+    if (action === 'part-guide' || action === 'part-practice') {
+      if (cutawayEnabled) cutawayToggle.click();
+      callbacks.onPartLesson?.(currentPartId, action === 'part-practice');
+    }
+    else if (action === 'focus') callbacks.onFocus(currentPartId);
     else if (action === 'hide') callbacks.onHide(currentPartId);
     else if (action === 'isolate') callbacks.onIsolate(currentPartId);
     else if (action === 'transparency') callbacks.onTransparency(currentPartId);
@@ -397,6 +533,7 @@ export function mountInspector(
   };
   const handleInput = (event: Event): void => {
     if (event.target === cutawayOffset) {
+      offsetText();
       callbacks.onCutawayOffset(Number(cutawayOffset.value));
       return;
     }
@@ -461,11 +598,37 @@ export function mountInspector(
 
   return {
     select: render,
+    showStep(ids) {
+      if (stepIds === ids || (!stepIds.length && !ids.length)) return;
+      stepIds = ids;
+      if (!currentPartId) renderEmpty();
+    },
     updateAssemblyState(nextState) {
       currentAssemblyState = nextState;
+      updateHinges(nextState);
       if (!currentPartId) return;
       updateProgressElements();
       updateDependencyWarning();
+    },
+    setHingeState(id, open) {
+      const button = hingeButtons.get(id);
+      if (!button) return;
+      button.textContent = names[id][open ? 1 : 0];
+      button.setAttribute('aria-pressed', String(open));
+      button.classList.toggle('is-active', open);
+      if (id === 'lcd' && !open) swivel.hidden = true;
+    },
+    setLcdAngle(value, ready) {
+      swivel.hidden = !ready;
+      if (!ready) return;
+      const step = Math.round(value);
+      angle.value = String(step);
+      angle.setAttribute('aria-valuetext', `${step} 度`);
+      degrees.textContent = `${step}°`;
+      stops.forEach((button, stop) => {
+        button.classList.toggle('is-active', stop === step);
+        button.setAttribute('aria-pressed', String(stop === step));
+      });
     },
     setFreeMode(enabled) {
       freeMode = enabled;
@@ -499,6 +662,8 @@ export function mountInspector(
       root.removeEventListener('keyup', handleKeyUp);
       root.removeEventListener('focusout', handleFocusOut);
       activeProgressGesture = null;
+      compact?.removeEventListener('change', placeHinges);
+      hinges.remove();
       root.remove();
     },
   };

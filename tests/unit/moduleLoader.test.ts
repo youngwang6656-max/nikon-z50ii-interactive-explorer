@@ -1,17 +1,19 @@
 import {
   BufferGeometry,
   Group,
+  LoadingManager,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
+  SRGBColorSpace,
   Texture,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import fixture from '../fixtures/assembly-manifest.valid.json';
 import { parseManifest, type QualityLevel } from '../../src/domain/manifest';
-import { ModuleLoader, type ModuleFetcher } from '../../src/viewer/moduleLoader';
+import { ModuleLoader, ModuleTextureCache, type ModuleFetcher } from '../../src/viewer/moduleLoader';
 import { neutralizeFailedMaterialTextures } from '../../src/viewer/moduleLoader';
 
 const manifest = parseManifest(fixture);
@@ -63,6 +65,65 @@ function trackedPartScene(partId: string): {
   scene.add(part);
   return { scene, disposeCounts };
 }
+
+describe('shared module texture sources', () => {
+  it('decodes a URL once per viewer while preserving independent sampler, UV and color settings', async () => {
+    const decode = vi.fn(async (_url: string) => new Texture({ width: 2048, height: 2048 }));
+    const cache = new ModuleTextureCache(decode);
+    const first = new LoadingManager();
+    const second = new LoadingManager();
+    cache.install(first, 'https://example.test/models/high/one.glb');
+    cache.install(second, 'https://example.test/models/low/two.glb');
+    const file = '../../textures/grip.png';
+    const url = 'https://example.test/textures/grip.png';
+    const [a, b] = await Promise.all([
+      first.getHandler(file)!.loadAsync(file) as Promise<Texture>,
+      second.getHandler(url)!.loadAsync(url) as Promise<Texture>,
+    ]);
+    expect(decode).toHaveBeenCalledExactlyOnceWith(url);
+    expect(a).not.toBe(b);
+    expect(a.source).toBe(b.source);
+    a.colorSpace = SRGBColorSpace;
+    a.offset.x = 0.125;
+    a.anisotropy = 4;
+    a.dispose();
+    expect(b.colorSpace).not.toBe(SRGBColorSpace);
+    expect(b.offset.x).toBe(0);
+    expect(b.anisotropy).toBe(1);
+    expect(b.image).toMatchObject({ width: 2048 });
+
+    const different = await second.getHandler(file)!.loadAsync('./grip.png') as Texture;
+    expect(different.source).not.toBe(b.source);
+    expect(decode).toHaveBeenCalledTimes(2);
+    expect(first.getHandler('mesh.bin')).toBeNull();
+    const anotherViewer = new ModuleTextureCache(decode);
+    const another = new LoadingManager();
+    anotherViewer.install(another, 'https://example.test/models/high/one.glb');
+    const isolated = await another.getHandler(url)!.loadAsync(url) as Texture;
+    expect(isolated.source).not.toBe(b.source);
+    expect(decode).toHaveBeenCalledTimes(3);
+    cache.dispose();
+    anotherViewer.dispose();
+  });
+
+  it('reports failed images to each module and lets a retry fetch fresh data', async () => {
+    const decode = vi.fn(async (_url: string) => new Texture()).mockRejectedValueOnce(new Error('offline'));
+    const cache = new ModuleTextureCache(decode);
+    const url = 'https://example.test/textures/paint.webp';
+    const managers = [new LoadingManager(), new LoadingManager()];
+    const handlers = managers.map((manager) => {
+      manager.onError = vi.fn();
+      cache.install(manager, 'https://example.test/models/shell.glb');
+      return manager.getHandler(url)!;
+    });
+    const attempts = await Promise.allSettled(handlers.map((handler) => handler.loadAsync(url)));
+    expect(attempts.map((attempt) => attempt.status)).toEqual(['rejected', 'rejected']);
+    managers.forEach((manager) => expect(manager.onError).toHaveBeenCalledExactlyOnceWith(url));
+    await expect(handlers[0]!.loadAsync(url)).resolves.toBeInstanceOf(Texture);
+    expect(decode).toHaveBeenCalledTimes(2);
+    cache.dispose();
+  });
+});
 
 describe('ModuleLoader', () => {
   it('deduplicates concurrent requests and reuses the loaded root', async () => {

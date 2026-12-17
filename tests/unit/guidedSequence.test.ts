@@ -10,6 +10,8 @@ const manifest = parseManifest(productionManifestFixture);
 function singleStepManifest(): AssemblyManifest {
   return parseManifest({
     ...productionManifestFixture,
+    articulations: [],
+    shutterStudy: undefined,
     modules: productionManifestFixture.modules.slice(0, 1),
     parts: [{
       ...productionManifestFixture.parts.find((part) => part.partId === 'Z50II-01-001')!,
@@ -27,6 +29,38 @@ function singleStepManifest(): AssemblyManifest {
 }
 
 describe('guided sequence', () => {
+  it('reassembles at double speed, pauses precisely and clamps the first frame', () => {
+    const sequence = new GuidedSequence(manifest, createAssemblyState(manifest));
+    sequence.playReverse();
+    expect(sequence.snapshot().isPlaying).toBe(false);
+    sequence.seek(1);
+    sequence.playReverse();
+    expect(sequence.snapshot().reversing).toBe(true);
+    for (let i = 1; i <= 80; i++) {
+      sequence.tick(312.5);
+      const at = sequence.snapshot();
+      const expected = new GuidedSequence(manifest, createAssemblyState(manifest));
+      expected.seek(1 - i / 80);
+      expect(at.normalizedTime).toBeCloseTo(1 - i / 80);
+      expect(at.assembly.progress).toEqual(expected.snapshot().assembly.progress);
+      if (i === 7) {
+        sequence.pause();
+        sequence.tick(13);
+        expect(sequence.snapshot().normalizedTime).toBe(at.normalizedTime);
+        sequence.playReverse();
+      }
+    }
+    expect(sequence.snapshot().isPlaying).toBe(false);
+    sequence.play();
+    sequence.tick(1250);
+    expect(sequence.snapshot().normalizedTime).toBe(1 / 40);
+    sequence.playReverse();
+    sequence.tick(9000);
+    expect(sequence.snapshot().normalizedTime).toBe(0);
+    expect(sequence.snapshot().isPlaying).toBe(false);
+    expect(Object.isFrozen(sequence.snapshot().assembly.manifest.shutterStudy!.profilesMm[0])).toBe(true);
+  });
+
   it('uses all 40 production steps and reverses to exact assembled progress', () => {
     expect(manifest.steps.map((step) => step.step)).toEqual(
       Array.from({ length: 40 }, (_, index) => index + 1),

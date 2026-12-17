@@ -4,7 +4,7 @@
   "maps": {
     "body-black-normal-2k.png": {
       "passType": "NORMAL",
-      "sha256": "19a08ccdea79e57663ea6282d9e2bb81110cd1c7270dd52df4315b61a419731d",
+      "sha256": "4a9c5c92ad791b1697ab7d3e2c07b7f96d79e21e9392669c39009b68887cffcd",
       "sourceNodes": [
         "ShaderNodeTexCoord",
         "ShaderNodeMapping",
@@ -22,20 +22,26 @@
     },
     "grip-rubber-normal-2k.png": {
       "passType": "NORMAL",
-      "sha256": "0e6986045b172e8945cb256dc4f69aa06b3849e4fc8ecb769b49eb557016b418",
+      "sha256": "6c184d69cee89650ccda915dda22271db46f64cca5193c681d1a20e57545f36e",
       "sourceNodes": [
         "ShaderNodeTexCoord",
         "ShaderNodeMapping",
-        "ShaderNodeTexNoise"
+        "ShaderNodeTexNoise",
+        "ShaderNodeTexVoronoi",
+        "ShaderNodeMapRange",
+        "ShaderNodeMixRGB"
       ]
     },
     "grip-rubber-roughness-2k.png": {
       "passType": "EMIT",
-      "sha256": "33fcda856171824c3031e27a52ac643f6fd5dc77fb80935116ed4582dc05e931",
+      "sha256": "ee94f2d9d09691c198cdd8bde2b12ddf319fd54470cb64bbbb7b8b3037244e99",
       "sourceNodes": [
         "ShaderNodeTexCoord",
         "ShaderNodeMapping",
-        "ShaderNodeTexNoise"
+        "ShaderNodeTexNoise",
+        "ShaderNodeTexVoronoi",
+        "ShaderNodeMapRange",
+        "ShaderNodeMixRGB"
       ]
     },
     "internal-metal-roughness-1k.png": {
@@ -48,5 +54,6 @@
       ]
     }
   },
-  "operator": "bpy.ops.object.bake"
+  "operator": "bpy.ops.object.bake",
+  "surfaceRevision": 2
 }

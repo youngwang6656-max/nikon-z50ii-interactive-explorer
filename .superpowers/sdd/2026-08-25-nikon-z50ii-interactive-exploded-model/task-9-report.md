@@ -217,7 +217,7 @@ Added as the authorized master deliverable:
 
 ## Concerns
 
-1. Blender's importer prints a non-fatal cache-write warning for `C:\Users\WangYan\AppData\Roaming\Blender Foundation` under the restricted sandbox. The import assertion still exits 0 and all GLBs decode correctly.
+1. Blender's importer prints a non-fatal cache-write warning for `%APPDATA%\Blender Foundation` under the restricted sandbox. The import assertion still exits 0 and all GLBs decode correctly.
 2. A broader `scripts/pnpm.ps1 check` run passes all 14 tests and TypeScript, then fails only because the base commit has no `index.html` Vite entry. `git ls-tree 9be0d0b` confirms `index.html` was already absent, and Task 9 does not include frontend scaffolding.
 3. Embedded Task 8 PBR maps dominate GLB size, so low-detail files mainly reduce triangles rather than bytes. This preserves the requested materials and texture assets; future delivery optimization could deduplicate external textures if the browser loading contract is expanded.
 

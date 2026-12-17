@@ -1,5 +1,6 @@
 """Geometry/contact/path contract for the Task 6 internal reconstruction."""
 
+from functools import cache
 from itertools import combinations
 from math import ceil, cos, radians, sin
 
@@ -38,6 +39,9 @@ def selectable_root(obj):
     return None
 
 
+# Membership is constant throughout this test. Swept transforms are applied
+# to the evaluated vertices, never to the source hierarchy.
+@cache
 def root_meshes(root):
     return [
         obj

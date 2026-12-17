@@ -42,8 +42,9 @@ TEXTURES = {
     "grip-rubber-roughness-2k.png": (2048, 2048),
     "internal-metal-roughness-1k.png": (1024, 1024),
     "decal-atlas-2k.png": (2048, 1024),
+    "optical-stack.png": (384, 256),
 }
-DECAL_LABELS = {"Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "SENSOR"}
+DECAL_LABELS = {"Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "AUDIO"}
 LIGHT_NAMES = {"Studio_Key_FrontLeft", "Studio_Fill_FrontRight", "Studio_Rim_Rear"}
 
 
@@ -237,30 +238,40 @@ expected_graphics = {
     "Nikon": "brand-wordmark", "Z50II": "model-wordmark",
     "MENU": "button-legend", "DISP": "button-legend", "ISO": "button-legend",
     "MODE": "mode-dial-markings", "USB": "usb-port-icon", "HDMI": "hdmi-port-icon",
-    "MIC": "microphone-port-icon", "SENSOR": "sensor-warning-icon",
+    "MIC": "microphone-port-icon", "AUDIO": "headphone-port-icon",
 }
 for decal in decals:
     host = roots_by_id[decal["attachedPartId"]]
-    assert decal.parent is host, f"{decal.name} is not transform-parented to {host.name}"
+    support = decal.parent
+    while support and not support.get("partId"):
+        support = support.parent
+    assert support is host, f"{decal.name} is not transform-parented to {host.name}"
     distances_mm = measured_surface_distances(decal, host)
     decal_distances[decal["decalLabel"]] = distances_mm
-    assert min(distances_mm) >= 0.035, f"{decal.name} z-fights its host: {distances_mm}"
-    assert max(distances_mm) <= 0.075, f"{decal.name} floats off its host: {distances_mm}"
+    assert min(distances_mm) >= 0.035, f"{decal.name} z-fights its host: {min(distances_mm):.4f} to {max(distances_mm):.4f}"
+    assert max(distances_mm) <= 0.075, f"{decal.name} floats off its host: {min(distances_mm):.4f} to {max(distances_mm):.4f}"
     assert decal.get("decalKind") == expected_graphics[decal["decalLabel"]]
-    assert decal.active_material and decal.active_material.name == "white_decal"
-    assert decal.get("usesAtlas") == "//textures/decal-atlas-2k.png"
+    if decal["decalLabel"] in {"USB", "HDMI", "MIC", "AUDIO"}:
+        assert decal.active_material and decal.active_material.name == "white_decal"
+        assert decal.get("usesAtlas") == "//textures/decal-atlas-2k.png"
+    else:
+        assert decal.active_material.name in {"silk_white", "mode_green"}
+        assert decal.get("projectionMethod") == "host-bound vector lettering"
+        assert len(decal.data.polygons) > 20
+        assert decal.active_material.use_backface_culling
+assert "SENSOR" not in {o.get("decalLabel") for o in meshes}
 
 assert bpy.data.materials["white_decal"].use_backface_culling, "rear/edge-on legends can leak into front renders"
 
 # Visible front/top/side marks must occupy a readable on-frame footprint in the
 # actual assembled reference camera, rather than becoming edge-on fragments.
 camera_data = bpy.data.cameras.new("Task8_Decal_QA_Camera")
-camera_data.lens = 64.0
+camera_data.lens = 69.0
 camera_data.sensor_width = 36.0
 camera = bpy.data.objects.new("Task8_Decal_QA_Camera", camera_data)
 bpy.context.scene.collection.objects.link(camera)
-camera.location = (0.185, -0.245, 0.135)
-camera.rotation_euler = (Vector((0.0, 0.003, 0.002)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+camera.location = (.141, -.268, .109)
+camera.rotation_euler = (Vector((-.0055, .001, .007)) - camera.location).to_track_quat("-Z", "Y").to_euler()
 old_resolution = (
     bpy.context.scene.render.resolution_x,
     bpy.context.scene.render.resolution_y,
@@ -271,7 +282,7 @@ bpy.context.scene.render.resolution_y = 1200
 bpy.context.scene.render.resolution_percentage = 100
 bpy.context.view_layer.update()
 try:
-    visible_labels = {"Nikon", "Z50II", "ISO", "MODE", "USB", "HDMI", "MIC", "SENSOR"}
+    visible_labels = {"Nikon", "Z50II", "ISO", "MODE", "USB", "HDMI", "MIC", "AUDIO"}
     for decal in (obj for obj in decals if obj["decalLabel"] in visible_labels):
         projected = [world_to_camera_view(bpy.context.scene, camera, decal.matrix_world @ vertex.co) for vertex in decal.data.vertices]
         assert all(point.z > 0.0 for point in projected), f"{decal.name} is behind the reference camera"
@@ -360,17 +371,17 @@ def atlas_cell_bounds(path: Path, index: int) -> tuple[int, int]:
 
 # Icons/markings occupy two-dimensional silhouettes; the superseded atlas's
 # placeholder words were only one short text row and fail these height gates.
-graphic_min_heights = {"MODE": 150, "USB": 180, "HDMI": 110, "MIC": 220, "SENSOR": 220}
+graphic_min_heights = {"MODE": 150, "USB": 180, "HDMI": 110, "MIC": 220, "AUDIO": 190}
 for label, minimum_height in graphic_min_heights.items():
-    width, height = atlas_cell_bounds(atlas_path, list(("Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "SENSOR")).index(label))
+    width, height = atlas_cell_bounds(atlas_path, list(("Nikon", "Z50II", "MENU", "DISP", "ISO", "MODE", "USB", "HDMI", "MIC", "AUDIO")).index(label))
     assert height >= minimum_height, f"{label} atlas cell is still a placeholder word: {width}x{height}"
 
 expected_normals = {
-    "Nikon": (0.0, 0.0, 1.0), "Z50II": (0.0, -1.0, 0.0),
+    "Nikon": (0.0, -0.96, 0.29), "Z50II": (0.0, 0.0, 1.0),
     "MENU": (0.0, 1.0, 0.0), "DISP": (0.0, 1.0, 0.0),
     "ISO": (0.0, 0.0, 1.0), "MODE": (0.0, 0.0, 1.0),
     "USB": (1.0, 0.0, 0.0), "HDMI": (1.0, 0.0, 0.0), "MIC": (1.0, 0.0, 0.0),
-    "SENSOR": (0.0, -1.0, 0.0),
+    "AUDIO": (1.0, 0.0, 0.0),
 }
 for decal in decals:
     normal = (decal.matrix_world.to_3x3() @ decal.data.polygons[0].normal).normalized()
@@ -416,7 +427,10 @@ assert set(bake_manifest["maps"]) == set(expected_bakes)
 for name, pass_type in expected_bakes.items():
     record = bake_manifest["maps"][name]
     assert record["passType"] == pass_type
-    assert record["sourceNodes"] == ["ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise"]
+    expected_nodes = ["ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise"]
+    if name.startswith("grip-rubber"):
+        expected_nodes += ["ShaderNodeTexVoronoi", "ShaderNodeMapRange", "ShaderNodeMixRGB"]
+    assert record["sourceNodes"] == expected_nodes
     assert record["sha256"] == sha256((TEXTURE_SOURCE / name).read_bytes()).hexdigest()
 
 radiance_dimensions(HDR_PATH)
