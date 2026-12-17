@@ -1,0 +1,3583 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "name": "Nikon Z50II",
+    "disclaimerZh": "内部结构为参考性重建，非 Nikon 制造商原始 CAD 数据。",
+    "disclaimerEn": "Internal structures are reference reconstruction and not Nikon manufacturer CAD."
+  },
+  "modules": [
+    {
+      "moduleId": "01_chassis_front",
+      "nameZh": "承力骨架与前部结构",
+      "nameEn": "Chassis and front structure",
+      "urls": {
+        "high": "assets/models/high/01_chassis_front.glb",
+        "low": "assets/models/low/01_chassis_front.glb"
+      },
+      "preload": true
+    },
+    {
+      "moduleId": "02_outer_shell_controls",
+      "nameZh": "外壳与外部操作件",
+      "nameEn": "Outer shell and external controls",
+      "urls": {
+        "high": "assets/models/high/02_outer_shell_controls.glb",
+        "low": "assets/models/low/02_outer_shell_controls.glb"
+      },
+      "preload": true
+    },
+    {
+      "moduleId": "03_mount_shutter_sensor",
+      "nameZh": "卡口、快门与传感器",
+      "nameEn": "Mount, shutter, and sensor",
+      "urls": {
+        "high": "assets/models/high/03_mount_shutter_sensor.glb",
+        "low": "assets/models/low/03_mount_shutter_sensor.glb"
+      },
+      "preload": false
+    },
+    {
+      "moduleId": "04_mainboard_thermal",
+      "nameZh": "主板与散热系统",
+      "nameEn": "Mainboard and thermal system",
+      "urls": {
+        "high": "assets/models/high/04_mainboard_thermal.glb",
+        "low": "assets/models/low/04_mainboard_thermal.glb"
+      },
+      "preload": false
+    },
+    {
+      "moduleId": "05_power_storage",
+      "nameZh": "供电与存储",
+      "nameEn": "Power and storage",
+      "urls": {
+        "high": "assets/models/high/05_power_storage.glb",
+        "low": "assets/models/low/05_power_storage.glb"
+      },
+      "preload": false
+    },
+    {
+      "moduleId": "06_evf_top_flash",
+      "nameZh": "电子取景器与顶部闪光灯",
+      "nameEn": "EVF and top flash",
+      "urls": {
+        "high": "assets/models/high/06_evf_top_flash.glb",
+        "low": "assets/models/low/06_evf_top_flash.glb"
+      },
+      "preload": false
+    },
+    {
+      "moduleId": "07_rear_lcd_controls",
+      "nameZh": "后部显示屏与操作件",
+      "nameEn": "Rear LCD and controls",
+      "urls": {
+        "high": "assets/models/high/07_rear_lcd_controls.glb",
+        "low": "assets/models/low/07_rear_lcd_controls.glb"
+      },
+      "preload": false
+    },
+    {
+      "moduleId": "08_io_flex_fasteners",
+      "nameZh": "接口、排线与紧固件",
+      "nameEn": "I/O, flex cables, and fasteners",
+      "urls": {
+        "high": "assets/models/high/08_io_flex_fasteners.glb",
+        "low": "assets/models/low/08_io_flex_fasteners.glb"
+      },
+      "preload": false
+    }
+  ],
+  "parts": [
+    {
+      "partId": "Z50II-08-011",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-02-003",
+      "nameZh": "左上机壳螺钉",
+      "nameEn": "Upper-left shell screw",
+      "descriptionZh": "机壳固定螺钉。放大可见锥形十字槽与八圈螺纹，螺距为教学估值。",
+      "descriptionEn": "Body fastener with a recessed cross drive and eight turns of thread. The pitch is illustrative.",
+      "step": 1,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.022,
+        0.051,
+        -0.209
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-012",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-02-003",
+      "nameZh": "右上机壳螺钉",
+      "nameEn": "Upper-right shell screw",
+      "descriptionZh": "固定机壳的独立紧固件。螺钉带锥形十字槽与螺旋牙，螺距为教学估值。",
+      "descriptionEn": "A separate cover screw with a tapered cruciform drive and a helical thread. The pitch is illustrative.",
+      "step": 1,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.006,
+        0.089,
+        -0.206
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-013",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-07-001",
+      "nameZh": "左后机壳螺钉",
+      "nameEn": "Rear-left shell screw",
+      "descriptionZh": "固定机壳的独立紧固件。螺钉带锥形十字槽与螺旋牙，螺距为教学估值。",
+      "descriptionEn": "A separate cover screw with a tapered cruciform drive and a helical thread. The pitch is illustrative.",
+      "step": 1,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        0.091,
+        -0.015,
+        -0.241
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-014",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-07-001",
+      "nameZh": "右后机壳螺钉",
+      "nameEn": "Rear-right shell screw",
+      "descriptionZh": "固定机壳的独立紧固件。螺钉带锥形十字槽与螺旋牙，螺距为教学估值。",
+      "descriptionEn": "A separate cover screw with a tapered cruciform drive and a helical thread. The pitch is illustrative.",
+      "step": 1,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        0.063,
+        -0.013,
+        -0.218
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-015",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-02-004",
+      "nameZh": "左下机壳螺钉",
+      "nameEn": "Bottom-left shell screw",
+      "descriptionZh": "固定机壳的独立紧固件。螺钉带锥形十字槽与螺旋牙，螺距为教学估值。",
+      "descriptionEn": "A separate cover screw with a tapered cruciform drive and a helical thread. The pitch is illustrative.",
+      "step": 1,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.015,
+        -0.118,
+        -0.0
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-016",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-02-004",
+      "nameZh": "右下机壳螺钉",
+      "nameEn": "Bottom-right shell screw",
+      "descriptionZh": "固定机壳的独立紧固件。螺钉带锥形十字槽与螺旋牙，螺距为教学估值。",
+      "descriptionEn": "A separate cover screw with a tapered cruciform drive and a helical thread. The pitch is illustrative.",
+      "step": 1,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.022,
+        -0.114,
+        -0.006
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-007",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-004",
+      "nameZh": "电池舱门",
+      "nameEn": "Battery door",
+      "descriptionZh": "带锁扣滑块和铰轴的电池与存储卡舱盖。",
+      "descriptionEn": "Battery and memory card cover with hinge pin and sliding latch.",
+      "step": 2,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.11,
+        -0.123,
+        0.069
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-008",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-005",
+      "nameZh": "上接口舱门",
+      "nameEn": "Upper port door",
+      "descriptionZh": "保护麦克风和耳机／遥控接口的上部软盖。",
+      "descriptionEn": "Upper flexible connector flap with hinge and pull tab.",
+      "step": 2,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.139,
+        -0.024,
+        -0.06
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-009",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-005",
+      "nameZh": "下接口舱门",
+      "nameEn": "Lower port door",
+      "descriptionZh": "保护 HDMI 和 USB 接口的下部软盖。",
+      "descriptionEn": "Lower flexible connector flap with hinge and pull tab.",
+      "step": 2,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.138,
+        -0.03,
+        -0.062
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-017",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-01-001",
+      "nameZh": "机壳垫圈组",
+      "nameEn": "Shell washer set",
+      "descriptionZh": "六枚与机壳螺钉座对应的独立环形垫圈组成一个选择组。",
+      "descriptionEn": "Selectable set of six annular washers corresponding to the six shell-screw seats.",
+      "step": 2,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        -0.082,
+        0.065,
+        -0.275
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          0.0,
+          -0.051
+        ],
+        [
+          -0.041,
+          0.031,
+          -0.151
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-08-011",
+        "Z50II-08-012",
+        "Z50II-08-013",
+        "Z50II-08-014",
+        "Z50II-08-015",
+        "Z50II-08-016"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-010",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-002",
+      "nameZh": "快门释放按钮",
+      "nameEn": "Shutter-release button",
+      "descriptionZh": "嵌入握柄顶面独立电源环的快门按钮。",
+      "descriptionEn": "Shutter release seated within a separate power switch.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        -0.039,
+        0.123,
+        0.037
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-015",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-003",
+      "nameZh": "照片／视频选择器",
+      "nameEn": "Photo/video selector",
+      "descriptionZh": "位于模式拨盘旁的照片和视频模式切换拨杆。",
+      "descriptionEn": "Still-photo and movie selector beside the mode dial.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        -0.039,
+        0.113,
+        0.019
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-016",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "Fn1按钮",
+      "nameEn": "Fn1 button",
+      "descriptionZh": "沿卡口上段布置的 Fn1 自定义功能键。",
+      "descriptionEn": "Upper customizable function key on the lens-mount perimeter.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        -0.105,
+        0.064,
+        0.127
+      ],
+      "presentationPath": [
+        [
+          -0.003,
+          0.005,
+          0.043
+        ]
+      ],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-018",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "镜头释放按钮",
+      "nameEn": "Lens-release button",
+      "descriptionZh": "卡口外缘的镜头释放键，保留镜头接口。",
+      "descriptionEn": "Ribbed lens-release key beside the reserved lens interface.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        -0.066,
+        0.059,
+        0.106
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-001",
+      "moduleId": "05_power_storage",
+      "parentId": null,
+      "nameZh": "EN-EL25a参考电池",
+      "nameEn": "EN-EL25a reference battery",
+      "descriptionZh": "可拆卸 EN-EL25a，外包络按尼康公布的 34 × 50.5 × 18 毫米建模。键槽和端子位置为推定。",
+      "descriptionEn": "Removable EN-EL25a at Nikon’s nominal 34 × 50.5 × 18 mm envelope. Keying and terminal positions are inferred.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.06,
+      "presentationOffset": [
+        -0.098,
+        -0.098,
+        0.078
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-006",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-05-005",
+      "nameZh": "可拆卸SD卡示意件",
+      "nameEn": "Illustrative removable SD card",
+      "descriptionZh": "可拆卸全尺寸 UHS-II SD 卡示意件，带写保护滑块和双排触点。不表示随附存储卡。",
+      "descriptionEn": "Illustrative removable full-size UHS-II SD card with write protection tab and two banks of contacts. Not presented as an included accessory.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.046,
+      "presentationOffset": [
+        -0.041,
+        -0.109,
+        0.093
+      ],
+      "presentationPath": [
+        [
+          -0.009,
+          -0.072,
+          0.008
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-008",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "菜单按钮",
+      "nameEn": "MENU button",
+      "descriptionZh": "嵌入独立圆形沉座的MENU按钮。",
+      "descriptionEn": "MENU button seated in a dedicated circular counterbore.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        0.012,
+        0.021,
+        -0.229
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-009",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "播放按钮",
+      "nameEn": "Playback button",
+      "descriptionZh": "嵌入独立圆形沉座的播放按钮。",
+      "descriptionEn": "Playback button seated in a dedicated circular counterbore.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        0.012,
+        0.017,
+        -0.229
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-010",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "删除按钮",
+      "nameEn": "Delete button",
+      "descriptionZh": "嵌入独立圆形沉座的删除按钮。",
+      "descriptionEn": "Delete button seated in a dedicated circular counterbore.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        0.003,
+        0.074,
+        -0.179
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-011",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "方向键",
+      "nameEn": "Direction pad",
+      "descriptionZh": "带有中央通孔和四处凸起方向标记的环形多重选择器。",
+      "descriptionEn": "Concave multi-selector with four raised direction marks and a through opening for the OK button.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.008,
+        0.027,
+        -0.23
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          0.0,
+          -0.102
+        ],
+        [
+          -0.028,
+          0.018,
+          -0.148
+        ]
+      ],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-012",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-011",
+      "nameZh": "OK确认按钮",
+      "nameEn": "OK button",
+      "descriptionZh": "位于方向键真实中心开孔中的独立OK确认按钮。",
+      "descriptionEn": "Independent OK button seated in the direction pad's true central opening.",
+      "step": 3,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        -0.003,
+        0.041,
+        -0.244
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          0.0,
+          -0.068
+        ],
+        [
+          -0.001,
+          0.029,
+          -0.147
+        ]
+      ],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-011",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-010",
+      "nameZh": "电源环",
+      "nameEn": "Power collar",
+      "descriptionZh": "环绕快门按钮的电源开关，带防滑拨片。",
+      "descriptionEn": "Power switch around the shutter release with a ribbed lever.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        -0.039,
+        0.105,
+        0.037
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-012",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-002",
+      "nameZh": "前指令拨轮",
+      "nameEn": "Front command dial",
+      "descriptionZh": "握柄前部外露的副指令拨轮。",
+      "descriptionEn": "Sub-command dial exposed through the front grip recess.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        -0.116,
+        0.101,
+        0.114
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-013",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-003",
+      "nameZh": "后指令拨轮",
+      "nameEn": "Rear command dial",
+      "descriptionZh": "拇指操作的后部主指令拨轮。",
+      "descriptionEn": "Rear, thumb-operated main command dial.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        -0.041,
+        0.093,
+        0.025
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-014",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-003",
+      "nameZh": "模式拨盘",
+      "nameEn": "Mode dial",
+      "descriptionZh": "含自动、场景、曝光和三组用户模式标记的滚花拨盘。",
+      "descriptionEn": "Knurled mode dial with auto, scene, exposure and three user positions.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        -0.033,
+        0.102,
+        0.018
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-017",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "Fn2按钮",
+      "nameEn": "Fn2 button",
+      "descriptionZh": "靠近卡口下缘的倾斜 Fn2 功能键。",
+      "descriptionEn": "Angled lower function key beside the mount.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        -0.104,
+        0.064,
+        0.124
+      ],
+      "presentationPath": [
+        [
+          -0.004,
+          0.007,
+          0.04
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-016"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-019",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-005",
+      "nameZh": "左肩带环",
+      "nameEn": "Left strap lug",
+      "descriptionZh": "接口侧金属肩带眼与压入式衬圈。",
+      "descriptionEn": "Metal strap eye and pressed bushing on the port side.",
+      "step": 4,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        0.144,
+        -0.017,
+        -0.059
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-020",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-006",
+      "nameZh": "右肩带环",
+      "nameEn": "Right strap lug",
+      "descriptionZh": "握柄侧金属肩带眼与压入式衬圈。",
+      "descriptionEn": "Metal strap eye and pressed bushing on the grip side.",
+      "step": 4,
+      "explodeAxis": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.168,
+        0.097,
+        0.012
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-005",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-02-003",
+      "nameZh": "热靴导轨",
+      "nameEn": "Hot-shoe rails",
+      "descriptionZh": "带双导轨、向内压边和弹片的附件热靴。",
+      "descriptionEn": "Accessory shoe with two folded rails and sprung retainers.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.0,
+        0.108,
+        -0.008
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-007",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-06-009",
+      "nameZh": "内置闪光灯灯头外壳",
+      "nameEn": "Flash outer head",
+      "descriptionZh": "带斜置前脸的内置闪光灯外罩，转动原点位于铰轴中心。",
+      "descriptionEn": "Sloped cover of the built-in flash with a pivot at the hinge centre.",
+      "step": 4,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.032,
+      "presentationOffset": [
+        -0.005,
+        0.13,
+        0.031
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-007",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-02-007",
+      "nameZh": "底部舱门锁扣",
+      "nameEn": "Bottom-door latch",
+      "descriptionZh": "底部舱门内侧的滑动锁扣，带独立锁钩和弹片。",
+      "descriptionEn": "Sliding inner bottom-door latch with separate hook and spring leaf.",
+      "step": 5,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        -0.141,
+        -0.095,
+        0.069
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-003",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-06-001",
+      "nameZh": "电子取景器目镜",
+      "nameEn": "EVF eyepiece lens",
+      "descriptionZh": "带柔性眼罩、光学镜片和眼感应窗的目镜组件。",
+      "descriptionEn": "Eyepiece with a rubber eyecup, coated optic and eye-sensor window.",
+      "step": 5,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.028,
+        0.066,
+        -0.078
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-004",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-06-001",
+      "nameZh": "屈光度调节轮",
+      "nameEn": "Diopter wheel",
+      "descriptionZh": "取景器侧面的细齿屈光度调节轮。",
+      "descriptionEn": "Finely ridged diopter control alongside the finder.",
+      "step": 5,
+      "explodeAxis": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        0.026,
+        0.085,
+        -0.055
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-014"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-006",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-06-005",
+      "nameZh": "热靴触点板",
+      "nameEn": "Hot-shoe contact plate",
+      "descriptionZh": "绝缘触点板包含中央同步触点和四个辅助触点。",
+      "descriptionEn": "Insulated hot-shoe contact plate with central sync and four auxiliary contacts.",
+      "step": 5,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.016,
+      "presentationOffset": [
+        -0.001,
+        0.09,
+        -0.005
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-06-005"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-008",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-06-007",
+      "nameZh": "闪光灯反光杯",
+      "nameEn": "Flash reflector",
+      "descriptionZh": "包含横置闪光管、反光杯和带棱纹扩散窗的灯组。",
+      "descriptionEn": "Flash module with a horizontal tube, reflector and fluted diffuser.",
+      "step": 5,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        -0.015,
+        0.107,
+        0.036
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-06-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-009",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-02-003",
+      "nameZh": "闪光灯铰链",
+      "nameEn": "Flash hinge",
+      "descriptionZh": "灯罩两侧共用的金属横轴与衬套。",
+      "descriptionEn": "Transverse metal pivot with a pair of end bushings.",
+      "step": 6,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        0.002,
+        0.082,
+        0.015
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-06-007",
+        "Z50II-06-008"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-004",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-002",
+      "nameZh": "液晶屏盖玻璃",
+      "nameEn": "LCD cover glass",
+      "descriptionZh": "关闭屏幕最外侧的独立薄型盖玻璃。",
+      "descriptionEn": "Independent thin cover glass at the outermost face of the closed display.",
+      "step": 6,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        0.036,
+        0.079,
+        -0.336
+      ],
+      "presentationPath": [],
+      "dependsOn": [],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-003",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-002",
+      "nameZh": "液晶显示面板",
+      "nameEn": "LCD panel",
+      "descriptionZh": "与框架和盖玻璃保持独立层间距的触控液晶显示层。",
+      "descriptionEn": "Touch LCD display layer with explicit spacing from both carrier and cover glass.",
+      "step": 7,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        0.034,
+        0.065,
+        -0.302
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-004"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-002",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "液晶屏框架",
+      "nameEn": "LCD frame",
+      "descriptionZh": "以关闭状态嵌入后壳的3.2英寸级屏幕承载框。",
+      "descriptionEn": "3.2-inch-class screen carrier seated in the rear shell in its closed position.",
+      "step": 8,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        0.03,
+        0.05,
+        -0.264
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-003"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-007",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "液晶屏铰链转轴",
+      "nameEn": "LCD hinge pivot",
+      "descriptionZh": "贯穿内外铰臂的竖轴。先绕竖轴侧开，再绕屏幕侧边的横轴翻转。",
+      "descriptionEn": "Vertical pin through both hinge arms. Open the lateral hinge before turning the screen around its transverse shaft.",
+      "step": 9,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.06,
+      "presentationOffset": [
+        0.113,
+        0.037,
+        -0.185
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-002",
+        "Z50II-08-012",
+        "Z50II-08-014",
+        "Z50II-08-017"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-005",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-001",
+      "nameZh": "液晶屏内侧铰臂",
+      "nameEn": "Inner LCD hinge arm",
+      "descriptionZh": "由机身侧轴套、竖向连杆和下端安装面构成的内侧铰臂。",
+      "descriptionEn": "Inner hinge arm with body-side hub, vertical link, and lower mounting land.",
+      "step": 10,
+      "explodeAxis": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        0.103,
+        0.011,
+        -0.178
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-006",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-07-002",
+      "nameZh": "液晶屏外侧铰臂",
+      "nameEn": "Outer LCD hinge arm",
+      "descriptionZh": "外侧铰臂绕竖轴侧开。横向阻尼转轴承托屏幕，并带动三层屏体俯仰。",
+      "descriptionEn": "Moving hinge arm with a transverse friction drum for pitching the three screen layers.",
+      "step": 10,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        0.106,
+        0.004,
+        -0.19
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-07-001",
+      "moduleId": "07_rear_lcd_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "后壳",
+      "nameEn": "Rear shell",
+      "descriptionZh": "带翻转屏收纳凹槽、按键环座和橡胶拇指托的后壳。",
+      "descriptionEn": "Rear casting with recessed monitor cradle, switch seats and a contoured rubber thumb rest.",
+      "step": 11,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.045,
+      "presentationOffset": [
+        0.043,
+        0.019,
+        -0.234
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-005",
+        "Z50II-07-006",
+        "Z50II-07-008",
+        "Z50II-07-009",
+        "Z50II-07-010",
+        "Z50II-07-011",
+        "Z50II-07-012",
+        "Z50II-08-013",
+        "Z50II-08-014",
+        "Z50II-08-017"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-005",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "左侧盖",
+      "nameEn": "Left side cover",
+      "descriptionZh": "带两个分隔接口门孔的侧盖。",
+      "descriptionEn": "Port-side moulding with two separately accessible openings.",
+      "step": 12,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.03,
+      "presentationOffset": [
+        0.119,
+        -0.03,
+        -0.054
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-019",
+        "Z50II-02-008",
+        "Z50II-02-009",
+        "Z50II-08-012",
+        "Z50II-08-014"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-006",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "右握柄盖",
+      "nameEn": "Right grip cover",
+      "descriptionZh": "握柄外侧蒙皮与拇指侧回边。",
+      "descriptionEn": "Curved outer grip panel and thumb-side return.",
+      "step": 13,
+      "explodeAxis": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.034,
+      "presentationOffset": [
+        -0.145,
+        0.112,
+        0.009
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-020",
+        "Z50II-08-011",
+        "Z50II-08-013"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-004",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "底壳",
+      "nameEn": "Bottom shell",
+      "descriptionZh": "带电池舱止口、三脚架孔和防滑筋的底盖。",
+      "descriptionEn": "Base plate with battery-door reveal, tripod access and anti-slip ridges.",
+      "step": 14,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.035,
+      "presentationOffset": [
+        0.031,
+        -0.096,
+        -0.017
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-007",
+        "Z50II-05-007",
+        "Z50II-08-015",
+        "Z50II-08-016",
+        "Z50II-08-017"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-003",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "顶壳",
+      "nameEn": "Top shell",
+      "descriptionZh": "独立机顶壳，包含模式拨盘支承座、扬声器孔、取景器外罩和热靴平台。",
+      "descriptionEn": "Top shell with dial support, speaker grille, viewfinder arch and accessory-shoe deck.",
+      "step": 15,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.042,
+      "presentationOffset": [
+        -0.009,
+        0.063,
+        0.005
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-013",
+        "Z50II-02-014",
+        "Z50II-02-015",
+        "Z50II-06-006",
+        "Z50II-06-009",
+        "Z50II-08-011",
+        "Z50II-08-012"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-002",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": "Z50II-02-001",
+      "nameZh": "握柄橡胶",
+      "nameEn": "Grip rubber",
+      "descriptionZh": "包覆握柄骨架的防滑蒙皮，带掌托曲面、红色饰条和前拨轮凹槽。",
+      "descriptionEn": "Non-slip grip wrapping the internal cage, with a sculpted palm rest, red inlay and a front-dial pocket.",
+      "step": 16,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.038,
+      "presentationOffset": [
+        -0.135,
+        0.052,
+        0.109
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-006",
+        "Z50II-02-010",
+        "Z50II-02-011",
+        "Z50II-02-012"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-02-001",
+      "moduleId": "02_outer_shell_controls",
+      "parentId": null,
+      "nameZh": "前壳",
+      "nameEn": "Front shell",
+      "descriptionZh": "环绕卡口的连续薄壁前壳，带功能键开孔、安装座及底部电池通道。",
+      "descriptionEn": "Thin continuous front skin with keyed button apertures, mounting seats and an open battery service path.",
+      "step": 17,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.055,
+      "presentationOffset": [
+        -0.104,
+        0.069,
+        0.098
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-002",
+        "Z50II-02-003",
+        "Z50II-02-004",
+        "Z50II-02-005",
+        "Z50II-02-006",
+        "Z50II-02-016",
+        "Z50II-02-017",
+        "Z50II-02-018",
+        "Z50II-07-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-001",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-02-003",
+      "nameZh": "电子取景器内壳",
+      "nameEn": "EVF housing",
+      "descriptionZh": "位于外部取景器隆起内部的开放式光学通道，包含三道遮光挡圈。",
+      "descriptionEn": "Open optical tunnel inside the exterior EVF hump, including three light-control baffles.",
+      "step": 17,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.032,
+      "presentationOffset": [
+        0.021,
+        0.06,
+        -0.043
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-003",
+        "Z50II-06-003",
+        "Z50II-06-004"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-002",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-06-001",
+      "nameZh": "电子取景器显示屏",
+      "nameEn": "EVF display",
+      "descriptionZh": "与目镜分层的微型显示面板、载板和排线插座参考组件。",
+      "descriptionEn": "Microdisplay reference assembly separated from the eyepiece, with carrier and flex socket.",
+      "step": 18,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.025,
+      "presentationOffset": [
+        0.022,
+        0.084,
+        -0.011
+      ],
+      "presentationPath": [
+        [
+          0.009,
+          0.036,
+          -0.017
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-06-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-018",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-01-001",
+      "nameZh": "排线压板",
+      "nameEn": "Cable clamp",
+      "descriptionZh": "跨越四条信号排线通道的金属压板，带两个实体紧固孔位。",
+      "descriptionEn": "Metal clamp bridging the four signal-flex routes with two physical fastening locations.",
+      "step": 18,
+      "explodeAxis": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.018,
+      "presentationOffset": [
+        0.053,
+        -0.033,
+        -0.053
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-005",
+        "Z50II-07-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-007",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-06-010",
+      "nameZh": "顶部控制排线",
+      "nameEn": "Top-control flex cable",
+      "descriptionZh": "从顶部控制板沿肩部折弯至后部连接区的五段排线。",
+      "descriptionEn": "Five-segment flex routed from the top-control board around the shoulder to the rear connector zone.",
+      "step": 19,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.007,
+        0.029,
+        -0.06
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-02-003",
+        "Z50II-08-018"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-008",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-07-001",
+      "nameZh": "后部控制排线",
+      "nameEn": "Rear-control flex cable",
+      "descriptionZh": "绕过屏幕铰链并沿后壳内侧转折的控制排线。",
+      "descriptionEn": "Rear-control flex bending around the LCD hinge and along the inner rear shell.",
+      "step": 19,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.015,
+        -0.091,
+        -0.089
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-001",
+        "Z50II-08-018"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-009",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-03-011",
+      "nameZh": "传感器排线",
+      "nameEn": "Sensor flex cable",
+      "descriptionZh": "从固定式传感器载板后缘弯折至主板连接区的宽排线。",
+      "descriptionEn": "Wide flex bending from the fixed sensor carrier edge to the main-board connector zone.",
+      "step": 19,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.026,
+      "presentationOffset": [
+        0.028,
+        -0.021,
+        -0.039
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-07-001",
+        "Z50II-08-018"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-010",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-08-005",
+      "nameZh": "接口板排线",
+      "nameEn": "Port flex cable",
+      "descriptionZh": "从侧置接口板绕至后部连接器的四次转折排线。",
+      "descriptionEn": "Port-board flex making four controlled bends to the rear connector bank.",
+      "step": 19,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        0.03,
+        -0.058,
+        -0.033
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-02-005",
+        "Z50II-08-018"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-006",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "前部EMI屏蔽罩",
+      "nameEn": "Front EMI shield",
+      "descriptionZh": "前部屏蔽罩覆盖电路板和扩散片的一部分，可见冲压加强筋、折边和两排通风孔。",
+      "descriptionEn": "Front EMI shield with drawn ribs, folded edges and two rows of vents over the circuitry and part of the heat spreader.",
+      "step": 20,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.032,
+      "presentationOffset": [
+        0.085,
+        0.0,
+        -0.022
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          0.053,
+          -0.0
+        ],
+        [
+          0.076,
+          0.046,
+          -0.014
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-08-009"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-007",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "后部EMI屏蔽罩",
+      "nameEn": "Rear EMI shield",
+      "descriptionZh": "后屏蔽罩位于排线连接器上方。四个孔位对准主板的安装孔，边缘留有排线缺口。",
+      "descriptionEn": "Rear EMI shield over the flex sockets, with openings aligned to the four PCB mounting holes and an edge cut-out for the cable.",
+      "step": 20,
+      "explodeAxis": [
+        0.0,
+        -0.707107,
+        -0.707107
+      ],
+      "explodeDistance": 0.034,
+      "presentationOffset": [
+        0.061,
+        -0.021,
+        -0.143
+      ],
+      "presentationPath": [
+        [
+          0.043,
+          -0.017,
+          -0.073
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-07-001",
+        "Z50II-08-007",
+        "Z50II-08-008",
+        "Z50II-08-009",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-006",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-07-001",
+      "nameZh": "Wi-Fi／Bluetooth天线",
+      "nameEn": "Wi-Fi/Bluetooth antenna",
+      "descriptionZh": "沿后部上缘布置的薄型折线天线和同轴端子参考件。",
+      "descriptionEn": "Thin meander antenna and coax terminal routed along the upper rear edge.",
+      "step": 20,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.024,
+        0.047,
+        -0.098
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-07-001",
+        "Z50II-08-008"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-009",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "导热扩散片",
+      "nameEn": "Heat spreader",
+      "descriptionZh": "扩散片将处理器产生的热量向外摊开。两处通孔与前屏蔽罩对齐，背面留有完整的导热垫接触区。",
+      "descriptionEn": "The copper spreader distributes heat from the processor. Two holes align with the front shield, leaving an uninterrupted surface for the thermal pad.",
+      "step": 21,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.026,
+      "presentationOffset": [
+        0.032,
+        0.045,
+        -0.078
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-04-006"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-011",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-010",
+      "nameZh": "射频屏蔽罩",
+      "nameEn": "RF shield can",
+      "descriptionZh": "覆盖次级控制板局部的独立折边射频屏蔽罩。",
+      "descriptionEn": "Separate folded RF shield can covering a local region of the secondary board.",
+      "step": 21,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.023,
+        0.019,
+        -0.118
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-04-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-012",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "排线连接器组",
+      "nameEn": "Flex-connector bank",
+      "descriptionZh": "主板背面的五组排线插座。每组包含翻盖锁扣、镀金触点及连接主板的弯折焊脚。",
+      "descriptionEn": "Five rear flex sockets with individual flip latches, gold contacts and bent solder tails reaching the PCB lands.",
+      "step": 21,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        0.068,
+        -0.041,
+        -0.126
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-04-007",
+        "Z50II-08-007",
+        "Z50II-08-008",
+        "Z50II-08-009",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-001",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-08-005",
+      "nameZh": "USB Type-C接口",
+      "nameEn": "USB Type-C port",
+      "descriptionZh": "竖置 USB Type-C 接口，中央舌片带双排接触簧片。",
+      "descriptionEn": "Vertically mounted USB Type-C connector with a central tongue and two rows of fingers.",
+      "step": 21,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.088,
+        -0.053,
+        -0.038
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-005",
+        "Z50II-02-009",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-002",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-08-005",
+      "nameZh": "Type-D HDMI接口",
+      "nameEn": "Type-D HDMI port",
+      "descriptionZh": "带收角金属屏蔽壳的竖置 D 型 HDMI 接口。",
+      "descriptionEn": "Vertical Type-D HDMI connector with tapered metal shell.",
+      "step": 21,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.088,
+        -0.048,
+        -0.038
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-005",
+        "Z50II-02-009",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-003",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-08-005",
+      "nameZh": "3.5毫米麦克风接口",
+      "nameEn": "3.5 mm microphone jack",
+      "descriptionZh": "3.5 毫米外接麦克风输入插孔，带绝缘筒和内簧片。",
+      "descriptionEn": "3.5 mm stereo microphone input with insulating barrel and spring contact.",
+      "step": 21,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.089,
+        -0.041,
+        -0.038
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-005",
+        "Z50II-02-008",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-004",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-08-005",
+      "nameZh": "3.5毫米输出／遥控接口",
+      "nameEn": "3.5 mm output/remote jack",
+      "descriptionZh": "3.5 毫米耳机及遥控复用插孔。",
+      "descriptionEn": "Separate 3.5 mm headphone and remote cord socket.",
+      "step": 21,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.089,
+        -0.046,
+        -0.038
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-005",
+        "Z50II-02-008",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-008",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-002",
+      "nameZh": "导热垫",
+      "nameEn": "Thermal pad",
+      "descriptionZh": "与扩散片和处理器均分离的柔性导热界面垫。",
+      "descriptionEn": "Flexible thermal interface pad physically separated from both spreader and processor.",
+      "step": 22,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.02,
+      "presentationOffset": [
+        0.016,
+        0.04,
+        -0.074
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-04-009"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-010",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "次级控制电路板",
+      "nameEn": "Secondary control PCB",
+      "descriptionZh": "主板侧面的双面控制板，带控制芯片、陶瓷电容及屏蔽罩下的接地过孔。",
+      "descriptionEn": "Double-sided control board with controller packages, ceramic capacitors and a row of ground vias under the RF shield.",
+      "step": 22,
+      "explodeAxis": [
+        0.0,
+        0.707107,
+        -0.707107
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        0.033,
+        0.004,
+        -0.101
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-04-007",
+        "Z50II-04-011",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-06-010",
+      "moduleId": "06_evf_top_flash",
+      "parentId": "Z50II-02-003",
+      "nameZh": "顶部控制电路板",
+      "nameEn": "Top-control PCB",
+      "descriptionZh": "位于顶壳下方的薄型控制板，带开关封装和排线座。",
+      "descriptionEn": "Thin control board below the top shell with switch packages and a flex socket.",
+      "step": 22,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.026,
+      "presentationOffset": [
+        -0.014,
+        0.031,
+        -0.002
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-003",
+        "Z50II-08-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-08-005",
+      "moduleId": "08_io_flex_fasteners",
+      "parentId": "Z50II-04-001",
+      "nameZh": "接口子板",
+      "nameEn": "I/O daughterboard",
+      "descriptionZh": "承载四种官方公布接口形态的窄型侧置子板，带独立封装和排线座。",
+      "descriptionEn": "Narrow side daughterboard carrying the four published connector forms, with separate packages and flex socket.",
+      "step": 22,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.03,
+      "presentationOffset": [
+        0.068,
+        -0.052,
+        -0.031
+      ],
+      "presentationPath": [
+        [
+          0.055,
+          -0.04,
+          -0.001
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-08-001",
+        "Z50II-08-002",
+        "Z50II-08-003",
+        "Z50II-08-004",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-002",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "影像处理器封装",
+      "nameEn": "Processor package",
+      "descriptionZh": "EXPEED 7 影像处理器，位于导热垫下方。封装外形、顶盖标记及底部焊点阵列为示意。",
+      "descriptionEn": "EXPEED 7 image processor below the thermal pad. The package shape, cap marking and underside contact array are illustrative.",
+      "step": 23,
+      "explodeAxis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.001,
+        0.016,
+        -0.076
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-003",
+        "Z50II-04-006",
+        "Z50II-04-008",
+        "Z50II-06-001",
+        "Z50II-06-002"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-003",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "存储器封装A",
+      "nameEn": "Memory package A",
+      "descriptionZh": "处理器一侧的存储器封装 A，移开后可见对应的焊盘阵列。",
+      "descriptionEn": "Memory package A beside the processor. Removing it reveals the matching array of lands.",
+      "step": 23,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.006,
+        -0.011,
+        -0.096
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          -0.022,
+          0.003
+        ],
+        [
+          0.0,
+          0.031,
+          0.003
+        ],
+        [
+          -0.004,
+          0.038,
+          -0.044
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-04-006",
+        "Z50II-04-009"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-004",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "存储器封装B",
+      "nameEn": "Memory package B",
+      "descriptionZh": "位于处理器另一侧的存储器封装 B，圆点标示封装方向。",
+      "descriptionEn": "Memory package B on the opposite side of the processor, with an orientation dot.",
+      "step": 23,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.01,
+      "presentationOffset": [
+        -0.018,
+        -0.004,
+        -0.092
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          0.0,
+          0.005
+        ],
+        [
+          0.0,
+          0.021,
+          0.005
+        ],
+        [
+          -0.009,
+          0.023,
+          -0.031
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-04-006",
+        "Z50II-04-009"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-005",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": "Z50II-04-001",
+      "nameZh": "电源管理元件组",
+      "nameEn": "Power-management cluster",
+      "descriptionZh": "电源管理芯片及周围的电感、陶瓷电容，作为一组拆出。",
+      "descriptionEn": "Power controller, inductors and ceramic capacitors, shown as one removable group.",
+      "step": 23,
+      "explodeAxis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        0.05,
+        -0.026,
+        -0.09
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-04-006",
+        "Z50II-04-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-005",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-05-002",
+      "nameZh": "UHS-II SD卡槽",
+      "nameEn": "UHS-II SD slot",
+      "descriptionZh": "具有折边导轨、端部桥和 9+8 枚弹片的 UHS-II SD 卡槽。",
+      "descriptionEn": "Folded UHS-II SD cage with edge guides, retaining tabs and two rows of 9 + 8 contacts.",
+      "step": 23,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.034,
+      "presentationOffset": [
+        0.003,
+        -0.081,
+        0.025
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-004",
+        "Z50II-05-006",
+        "Z50II-05-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-04-001",
+      "moduleId": "04_mainboard_thermal",
+      "parentId": null,
+      "nameZh": "主电路板",
+      "nameEn": "Main PCB",
+      "descriptionZh": "主板两面可见走线、镀金焊盘和贴片元件。四个安装孔贯穿板层，布线及元件位置为示意。",
+      "descriptionEn": "Both faces show routed traces, gold lands and surface-mounted parts. Four plated bores pass through the laminate. Circuit layout and component positions are illustrative.",
+      "step": 24,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.038,
+      "presentationOffset": [
+        0.025,
+        0.022,
+        -0.105
+      ],
+      "presentationPath": [
+        [
+          0.031,
+          0.001,
+          -0.07
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-04-002",
+        "Z50II-04-003",
+        "Z50II-04-004",
+        "Z50II-04-005",
+        "Z50II-04-006",
+        "Z50II-04-007",
+        "Z50II-04-008",
+        "Z50II-04-009",
+        "Z50II-04-010",
+        "Z50II-04-012",
+        "Z50II-05-005",
+        "Z50II-08-006",
+        "Z50II-08-007",
+        "Z50II-08-008",
+        "Z50II-08-009",
+        "Z50II-08-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-003",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-05-002",
+      "nameZh": "电池弹片触点",
+      "nameEn": "Battery contacts",
+      "descriptionZh": "电池顶部的五枚弹片触点及独立绝缘支座。",
+      "descriptionEn": "Five spring contacts on a separate insulating carrier at the top of the battery cradle.",
+      "step": 25,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        -0.073,
+        -0.084,
+        0.052
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          -0.063,
+          -0.0
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-004",
+        "Z50II-05-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-002",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-01-003",
+      "nameZh": "电池托架",
+      "nameEn": "Battery cradle",
+      "descriptionZh": "开放式电池托架，带两侧导轨、导入唇和上端缓冲垫。",
+      "descriptionEn": "An open battery cage with side guides, lead-in lips and cushioned end stops.",
+      "step": 26,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.044,
+      "presentationOffset": [
+        -0.02,
+        -0.102,
+        0.025
+      ],
+      "presentationPath": [
+        [
+          0.0,
+          -0.062,
+          -0.0
+        ],
+        [
+          -0.028,
+          -0.079,
+          -0.0
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-004",
+        "Z50II-05-001",
+        "Z50II-05-003",
+        "Z50II-05-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-008",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-05-004",
+      "nameZh": "电源排线",
+      "nameEn": "Power flex cable",
+      "descriptionZh": "绕开电池顶部和托架、带两端连接器的电源排线。",
+      "descriptionEn": "Flexible circuit routed over the battery cradle, with connectors on both ends.",
+      "step": 27,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.026,
+      "presentationOffset": [
+        -0.058,
+        -0.093,
+        0.017
+      ],
+      "presentationPath": [
+        [
+          -0.032,
+          -0.033,
+          -0.045
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-004",
+        "Z50II-05-001",
+        "Z50II-05-002",
+        "Z50II-05-005",
+        "Z50II-07-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-05-004",
+      "moduleId": "05_power_storage",
+      "parentId": "Z50II-05-002",
+      "nameZh": "电源电路板",
+      "nameEn": "Power board",
+      "descriptionZh": "带键位轮廓、功率封装、焊脚和连接焊盘的电源板。",
+      "descriptionEn": "Keyed power board with packages, soldered leads and connector pads.",
+      "step": 28,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.03,
+      "presentationOffset": [
+        -0.063,
+        -0.085,
+        0.043
+      ],
+      "presentationPath": [
+        [
+          -0.044,
+          -0.036,
+          0.011
+        ],
+        [
+          -0.058,
+          -0.04,
+          0.051
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-02-004",
+        "Z50II-05-002",
+        "Z50II-05-005",
+        "Z50II-05-008"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-001",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": null,
+      "nameZh": "Z卡口环",
+      "nameEn": "Z mount ring",
+      "descriptionZh": "以55毫米内径和16毫米法兰距为基准的Z卡口，包含分段卡爪、定位销和四个紧固座。",
+      "descriptionEn": "Z bayonet with a 55 mm throat, 16 mm flange distance, locking pin, lugs and four fastener seats.",
+      "step": 29,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.038,
+      "presentationOffset": [
+        -0.101,
+        0.011,
+        0.236
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-004",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-003",
+      "nameZh": "卡口触点针组",
+      "nameEn": "Mount contact-pin bank",
+      "descriptionZh": "11 枚圆头触针沿上缘弧线排布。针距与行程按外观估算。",
+      "descriptionEn": "Eleven rounded contacts following the upper arc. Pitch and travel are approximations.",
+      "step": 29,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.03,
+      "presentationOffset": [
+        -0.077,
+        0.035,
+        0.202
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-002",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-001",
+      "nameZh": "卡口密封圈",
+      "nameEn": "Mount gasket",
+      "descriptionZh": "位于金属卡口后方的独立弹性防尘密封圈。",
+      "descriptionEn": "Separate elastomer dust seal immediately behind the metal mount.",
+      "step": 30,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.034,
+      "presentationOffset": [
+        -0.086,
+        0.009,
+        0.203
+      ],
+      "presentationPath": [
+        [
+          -0.011,
+          -0.003,
+          0.105
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-03-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-003",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-001",
+      "nameZh": "卡口触点座",
+      "nameEn": "Mount contact block",
+      "descriptionZh": "在上方呈弧形排列的绝缘接触座，承托镜头通信触针。",
+      "descriptionEn": "Curved insulating carrier for the upper bank of lens communication contacts.",
+      "step": 30,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.032,
+      "presentationOffset": [
+        -0.066,
+        0.029,
+        0.176
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-001",
+        "Z50II-03-004"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-005",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-001",
+      "nameZh": "卡口间隔环",
+      "nameEn": "Mount spacer",
+      "descriptionZh": "从圆形卡口过渡到矩形 DX 画幅的消光腔，内含逐级遮光筋。",
+      "descriptionEn": "Stepped light trap transitioning from the circular mount to the rectangular DX gate.",
+      "step": 31,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.03,
+      "presentationOffset": [
+        -0.067,
+        0.003,
+        0.167
+      ],
+      "presentationPath": [
+        [
+          -0.011,
+          -0.003,
+          0.109
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-03-002",
+        "Z50II-03-003"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-006",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-008",
+      "nameZh": "快门前帘",
+      "nameEn": "Shutter front curtain",
+      "descriptionZh": "由七片薄金属叶片表达的前帘，位于卡口与传感器之间。",
+      "descriptionEn": "Front curtain represented by seven thin metal lamellae between mount and sensor.",
+      "step": 32,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        -0.051,
+        0.02,
+        0.154
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-005"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-007",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-008",
+      "nameZh": "快门后帘",
+      "nameEn": "Shutter rear curtain",
+      "descriptionZh": "与前帘分层对齐的第二组薄金属叶片。",
+      "descriptionEn": "Second aligned set of thin metal lamellae, physically separated behind the front curtain.",
+      "step": 33,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.027,
+      "presentationOffset": [
+        -0.033,
+        0.016,
+        0.129
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-006"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-008",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-01-005",
+      "nameZh": "快门框架",
+      "nameEn": "Shutter frame",
+      "descriptionZh": "包含导轨和驱动罩的开放式纵走焦平面快门框架。",
+      "descriptionEn": "Open vertical-travel focal-plane shutter frame with guides and drive housing.",
+      "step": 34,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.026,
+      "presentationOffset": [
+        -0.055,
+        -0.007,
+        0.137
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-007"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-012",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-009",
+      "nameZh": "传感器防尘框",
+      "nameEn": "Sensor dust shield",
+      "descriptionZh": "在快门与盖玻璃之间形成独立周边防尘边界的开放框。",
+      "descriptionEn": "Open perimeter dust shield forming a separate boundary between shutter and cover glass.",
+      "step": 35,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.037,
+        -0.01,
+        0.113
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-008"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-010",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-009",
+      "nameZh": "传感器盖玻璃",
+      "nameEn": "Sensor cover glass",
+      "descriptionZh": "与感光面分离的薄型光学盖玻璃参考件。",
+      "descriptionEn": "Thin optical cover-glass reference element separated from the photosensitive plane.",
+      "step": 36,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.022,
+        -0.013,
+        0.093
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-012"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-009",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-01-005",
+      "nameZh": "固定式DX传感器封装",
+      "nameEn": "Fixed DX sensor package",
+      "descriptionZh": "23.5×15.7毫米DX有效面尺寸锚点；本参考模型为固定式传感器，不含机身防抖机构。",
+      "descriptionEn": "23.5 x 15.7 mm DX active-area anchor; this reference model uses a fixed sensor and contains no in-body stabilization mechanism.",
+      "step": 37,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.025,
+      "presentationOffset": [
+        -0.006,
+        -0.024,
+        0.074
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-010"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-004",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-002",
+      "nameZh": "卡口支撑板",
+      "nameEn": "Mount support plate",
+      "descriptionZh": "围绕预留卡口原点的环形支撑板和四个紧固安装面。",
+      "descriptionEn": "Annular support and four fastening lands around the reserved mount origin.",
+      "step": 38,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.03,
+      "presentationOffset": [
+        -0.003,
+        0.014,
+        0.045
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-02-017",
+        "Z50II-03-005"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-006",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-001",
+      "nameZh": "底部加强板",
+      "nameEn": "Bottom reinforcement plate",
+      "descriptionZh": "带冲压式纵横加强筋和三脚架安装区的1.8毫米底部加强板。",
+      "descriptionEn": "1.8 mm base reinforcement with formed longitudinal/cross ribs and tripod land.",
+      "step": 38,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        0.013,
+        -0.041,
+        -0.026
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-02-004",
+        "Z50II-05-004",
+        "Z50II-08-017"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-03-011",
+      "moduleId": "03_mount_shutter_sensor",
+      "parentId": "Z50II-03-009",
+      "nameZh": "传感器电路板",
+      "nameEn": "Sensor PCB",
+      "descriptionZh": "具有边缘焊盘、控制封装和定位切角的传感器载板。",
+      "descriptionEn": "Sensor carrier PCB with edge pads, controller package, and keyed profile.",
+      "step": 38,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.028,
+      "presentationOffset": [
+        0.011,
+        -0.029,
+        0.052
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-009",
+        "Z50II-08-009"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-002",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-001",
+      "nameZh": "前部内框",
+      "nameEn": "Front inner frame",
+      "descriptionZh": "带侧向安装耳、过线窗和阶梯式圆孔的前框。",
+      "descriptionEn": "Front frame incorporating lateral mounting ears, wiring slots and an annular shoulder.",
+      "step": 39,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.032,
+      "presentationOffset": [
+        0.006,
+        0.004,
+        0.014
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-01-004",
+        "Z50II-02-018",
+        "Z50II-03-005"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-003",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-001",
+      "nameZh": "握柄内框",
+      "nameEn": "Grip inner frame",
+      "descriptionZh": "由纵梁、横梁和掌托薄壁网组成的开放握柄笼架。",
+      "descriptionEn": "Open grip cage formed by longitudinal rails, cross-members, and a thin palm web.",
+      "step": 39,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "explodeDistance": 0.035,
+      "presentationOffset": [
+        -0.021,
+        0.052,
+        -0.004
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-02-002",
+        "Z50II-02-006"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-005",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-001",
+      "nameZh": "传感器导轨框",
+      "nameEn": "Sensor rail frame",
+      "descriptionZh": "为后续传感器模块保留空间的四边导轨和角部安装柱。",
+      "descriptionEn": "Four-sided rail with corner bosses reserving the later sensor-module volume.",
+      "step": 39,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.034,
+      "presentationOffset": [
+        0.016,
+        -0.024,
+        -0.062
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-03-011",
+        "Z50II-04-001",
+        "Z50II-04-002",
+        "Z50II-04-003",
+        "Z50II-04-004",
+        "Z50II-04-005",
+        "Z50II-04-006",
+        "Z50II-04-008",
+        "Z50II-04-009",
+        "Z50II-08-009"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-007",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-006",
+      "nameZh": "三脚架接口座",
+      "nameEn": "Tripod socket",
+      "descriptionZh": "由金属接口、环形安装面与四向加强肋组成的参考三脚架座。",
+      "descriptionEn": "Reference tripod socket with metal insert, annular land, and four reinforcing webs.",
+      "step": 39,
+      "explodeAxis": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "explodeDistance": 0.022,
+      "presentationOffset": [
+        0.023,
+        -0.058,
+        -0.012
+      ],
+      "presentationPath": [
+        [
+          0.005,
+          -0.043,
+          0.005
+        ]
+      ],
+      "dependsOn": [
+        "Z50II-01-006"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-008",
+      "moduleId": "01_chassis_front",
+      "parentId": "Z50II-01-001",
+      "nameZh": "肩带环加强件（成对）",
+      "nameEn": "Strap-lug reinforcement pair",
+      "descriptionZh": "左右肩带眼载荷位置的成对安装柱与斜撑参考件。",
+      "descriptionEn": "Paired reference mounting posts and diagonal webs at the strap-eyelet load paths.",
+      "step": 39,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.024,
+      "presentationOffset": [
+        -0.021,
+        0.016,
+        -0.028
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-02-001",
+        "Z50II-02-019",
+        "Z50II-02-020",
+        "Z50II-07-001"
+      ],
+      "isReferenceGeometry": true
+    },
+    {
+      "partId": "Z50II-01-001",
+      "moduleId": "01_chassis_front",
+      "parentId": null,
+      "nameZh": "镁合金主机架",
+      "nameEn": "Magnesium chassis",
+      "descriptionZh": "带减重窗、承载翻边、加强筋和贯通安装座的镁合金主机架示意。",
+      "descriptionEn": "Inferred magnesium casting with relieved windows, stiffening ribs and through-bored seats.",
+      "step": 40,
+      "explodeAxis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "explodeDistance": 0.042,
+      "presentationOffset": [
+        0.008,
+        -0.006,
+        -0.018
+      ],
+      "presentationPath": [],
+      "dependsOn": [
+        "Z50II-01-003",
+        "Z50II-01-005",
+        "Z50II-01-007",
+        "Z50II-01-008",
+        "Z50II-04-001",
+        "Z50II-08-006"
+      ],
+      "isReferenceGeometry": true
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "titleZh": "移出六枚机壳螺钉",
+      "titleEn": "Remove six body screws",
+      "partIds": [
+        "Z50II-08-011",
+        "Z50II-08-012",
+        "Z50II-08-013",
+        "Z50II-08-014",
+        "Z50II-08-015",
+        "Z50II-08-016"
+      ],
+      "cameraPreset": "left"
+    },
+    {
+      "step": 2,
+      "titleZh": "舱门与垫圈",
+      "titleEn": "Doors and washers",
+      "partIds": [
+        "Z50II-02-007",
+        "Z50II-02-008",
+        "Z50II-02-009",
+        "Z50II-08-017"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 3,
+      "titleZh": "电池、存储卡与按键",
+      "titleEn": "Battery, SD card and buttons",
+      "partIds": [
+        "Z50II-02-010",
+        "Z50II-02-015",
+        "Z50II-02-016",
+        "Z50II-02-018",
+        "Z50II-05-001",
+        "Z50II-05-006",
+        "Z50II-07-008",
+        "Z50II-07-009",
+        "Z50II-07-010",
+        "Z50II-07-011",
+        "Z50II-07-012"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 4,
+      "titleZh": "拨轮、肩带环与闪光灯外罩",
+      "titleEn": "Dials, strap lugs and flash cover",
+      "partIds": [
+        "Z50II-02-011",
+        "Z50II-02-012",
+        "Z50II-02-013",
+        "Z50II-02-014",
+        "Z50II-02-017",
+        "Z50II-02-019",
+        "Z50II-02-020",
+        "Z50II-06-005",
+        "Z50II-06-007"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 5,
+      "titleZh": "锁扣、目镜与灯组",
+      "titleEn": "Latch, eyepiece and reflector",
+      "partIds": [
+        "Z50II-05-007",
+        "Z50II-06-003",
+        "Z50II-06-004",
+        "Z50II-06-006",
+        "Z50II-06-008"
+      ],
+      "cameraPreset": "bottom"
+    },
+    {
+      "step": 6,
+      "titleZh": "灯头转轴与屏幕盖板",
+      "titleEn": "Flash pivot and LCD cover glass",
+      "partIds": [
+        "Z50II-06-009",
+        "Z50II-07-004"
+      ],
+      "cameraPreset": "top"
+    },
+    {
+      "step": 7,
+      "titleZh": "液晶显示层",
+      "titleEn": "LCD panel",
+      "partIds": [
+        "Z50II-07-003"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 8,
+      "titleZh": "屏幕框架",
+      "titleEn": "Display frame",
+      "partIds": [
+        "Z50II-07-002"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 9,
+      "titleZh": "屏幕转轴",
+      "titleEn": "Hinge pin",
+      "partIds": [
+        "Z50II-07-007"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 10,
+      "titleZh": "分离内外铰臂",
+      "titleEn": "Hinge arms",
+      "partIds": [
+        "Z50II-07-005",
+        "Z50II-07-006"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 11,
+      "titleZh": "后壳",
+      "titleEn": "Rear housing",
+      "partIds": [
+        "Z50II-07-001"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 12,
+      "titleZh": "接口侧盖",
+      "titleEn": "Connector-side cover",
+      "partIds": [
+        "Z50II-02-005"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 13,
+      "titleZh": "握柄侧盖",
+      "titleEn": "Grip-side cover",
+      "partIds": [
+        "Z50II-02-006"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 14,
+      "titleZh": "底壳",
+      "titleEn": "Bottom plate",
+      "partIds": [
+        "Z50II-02-004"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 15,
+      "titleZh": "顶壳",
+      "titleEn": "Top shell",
+      "partIds": [
+        "Z50II-02-003"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 16,
+      "titleZh": "握柄蒙皮",
+      "titleEn": "Rubber grip",
+      "partIds": [
+        "Z50II-02-002"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 17,
+      "titleZh": "前壳与取景器内框",
+      "titleEn": "Front shell and EVF housing",
+      "partIds": [
+        "Z50II-02-001",
+        "Z50II-06-001"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 18,
+      "titleZh": "取景器显示屏与压板",
+      "titleEn": "EVF display and cable clamp",
+      "partIds": [
+        "Z50II-06-002",
+        "Z50II-08-018"
+      ],
+      "cameraPreset": "top"
+    },
+    {
+      "step": 19,
+      "titleZh": "拔出四组排线",
+      "titleEn": "Four ribbon cables",
+      "partIds": [
+        "Z50II-08-007",
+        "Z50II-08-008",
+        "Z50II-08-009",
+        "Z50II-08-010"
+      ],
+      "cameraPreset": "left"
+    },
+    {
+      "step": 20,
+      "titleZh": "屏蔽罩与天线",
+      "titleEn": "Shields and antenna",
+      "partIds": [
+        "Z50II-04-006",
+        "Z50II-04-007",
+        "Z50II-08-006"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 21,
+      "titleZh": "接口与散热组件",
+      "titleEn": "Ports and heat spreader",
+      "partIds": [
+        "Z50II-04-009",
+        "Z50II-04-011",
+        "Z50II-04-012",
+        "Z50II-08-001",
+        "Z50II-08-002",
+        "Z50II-08-003",
+        "Z50II-08-004"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 22,
+      "titleZh": "控制板与导热垫",
+      "titleEn": "Control boards and thermal pad",
+      "partIds": [
+        "Z50II-04-008",
+        "Z50II-04-010",
+        "Z50II-06-010",
+        "Z50II-08-005"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 23,
+      "titleZh": "主要封装与卡槽",
+      "titleEn": "IC packages and card slot",
+      "partIds": [
+        "Z50II-04-002",
+        "Z50II-04-003",
+        "Z50II-04-004",
+        "Z50II-04-005",
+        "Z50II-05-005"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 24,
+      "titleZh": "主板",
+      "titleEn": "Main board",
+      "partIds": [
+        "Z50II-04-001"
+      ],
+      "cameraPreset": "rear"
+    },
+    {
+      "step": 25,
+      "titleZh": "电池弹片",
+      "titleEn": "Battery contacts",
+      "partIds": [
+        "Z50II-05-003"
+      ],
+      "cameraPreset": "bottom"
+    },
+    {
+      "step": 26,
+      "titleZh": "托架",
+      "titleEn": "Battery holder",
+      "partIds": [
+        "Z50II-05-002"
+      ],
+      "cameraPreset": "bottom"
+    },
+    {
+      "step": 27,
+      "titleZh": "电源排线",
+      "titleEn": "Power ribbon",
+      "partIds": [
+        "Z50II-05-008"
+      ],
+      "cameraPreset": "bottom"
+    },
+    {
+      "step": 28,
+      "titleZh": "电源板",
+      "titleEn": "Power board",
+      "partIds": [
+        "Z50II-05-004"
+      ],
+      "cameraPreset": "bottom"
+    },
+    {
+      "step": 29,
+      "titleZh": "卡口与触针",
+      "titleEn": "Z mount and contact pins",
+      "partIds": [
+        "Z50II-03-001",
+        "Z50II-03-004"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 30,
+      "titleZh": "密封环与触点座",
+      "titleEn": "Seal and contact carrier",
+      "partIds": [
+        "Z50II-03-002",
+        "Z50II-03-003"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 31,
+      "titleZh": "遮光腔",
+      "titleEn": "Mount baffle",
+      "partIds": [
+        "Z50II-03-005"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 32,
+      "titleZh": "快门前帘",
+      "titleEn": "First shutter curtain",
+      "partIds": [
+        "Z50II-03-006"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 33,
+      "titleZh": "快门后帘",
+      "titleEn": "Second shutter curtain",
+      "partIds": [
+        "Z50II-03-007"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 34,
+      "titleZh": "快门框架",
+      "titleEn": "Shutter frame",
+      "partIds": [
+        "Z50II-03-008"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 35,
+      "titleZh": "防尘框",
+      "titleEn": "Dust retainer",
+      "partIds": [
+        "Z50II-03-012"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 36,
+      "titleZh": "盖玻璃",
+      "titleEn": "Sensor cover glass",
+      "partIds": [
+        "Z50II-03-010"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 37,
+      "titleZh": "DX 感光元件",
+      "titleEn": "DX image sensor",
+      "partIds": [
+        "Z50II-03-009"
+      ],
+      "cameraPreset": "front"
+    },
+    {
+      "step": 38,
+      "titleZh": "传感器载板与支撑板",
+      "titleEn": "Sensor board and supports",
+      "partIds": [
+        "Z50II-01-004",
+        "Z50II-01-006",
+        "Z50II-03-011"
+      ],
+      "cameraPreset": "three-quarter"
+    },
+    {
+      "step": 39,
+      "titleZh": "内框与导轨",
+      "titleEn": "Inner frames and rails",
+      "partIds": [
+        "Z50II-01-002",
+        "Z50II-01-003",
+        "Z50II-01-005",
+        "Z50II-01-007",
+        "Z50II-01-008"
+      ],
+      "cameraPreset": "three-quarter"
+    },
+    {
+      "step": 40,
+      "titleZh": "主机架",
+      "titleEn": "Main chassis",
+      "partIds": [
+        "Z50II-01-001"
+      ],
+      "cameraPreset": "three-quarter"
+    }
+  ],
+  "shutterStudy": {
+    "first": 2401,
+    "last": 2557,
+    "fps": 24,
+    "stops": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        25,
+        1,
+        0
+      ],
+      [
+        39,
+        1,
+        0
+      ],
+      [
+        43,
+        1.08,
+        0
+      ],
+      [
+        89,
+        2,
+        0.92
+      ],
+      [
+        93,
+        2,
+        1
+      ],
+      [
+        106,
+        2,
+        1
+      ],
+      [
+        118,
+        1,
+        1
+      ],
+      [
+        130,
+        0,
+        1
+      ],
+      [
+        136,
+        0,
+        1
+      ],
+      [
+        151,
+        0,
+        0
+      ],
+      [
+        156,
+        0,
+        0
+      ]
+    ],
+    "profilesMm": [
+      [
+        15.0,
+        -7.32,
+        -16.68
+      ],
+      [
+        15.28,
+        -4.880000000000001,
+        -16.4
+      ],
+      [
+        15.56,
+        -2.4400000000000004,
+        -16.12
+      ],
+      [
+        15.84,
+        0.0,
+        -15.84
+      ],
+      [
+        16.12,
+        2.4399999999999995,
+        -15.559999999999999
+      ],
+      [
+        16.4,
+        4.879999999999999,
+        -15.28
+      ],
+      [
+        16.68,
+        7.32,
+        -15.0
+      ]
+    ],
+    "curtainIds": [
+      "Z50II-03-006",
+      "Z50II-03-007"
+    ]
+  },
+  "articulations": [
+    {
+      "id": "lcd",
+      "origin": [
+        0.05355,
+        -0.002,
+        -0.03975
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "angleDeg": -180.0,
+      "partIds": [
+        "Z50II-07-002",
+        "Z50II-07-003",
+        "Z50II-07-004",
+        "Z50II-07-006"
+      ],
+      "swivel": {
+        "origin": [
+          0.04567,
+          -0.002,
+          -0.0371
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "rangeDeg": [
+          -90.0,
+          180.0
+        ],
+        "partIds": [
+          "Z50II-07-002",
+          "Z50II-07-003",
+          "Z50II-07-004"
+        ]
+      }
+    },
+    {
+      "id": "flash",
+      "origin": [
+        0.0,
+        0.05353,
+        -0.008035
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "angleDeg": -72.0,
+      "partIds": [
+        "Z50II-06-007",
+        "Z50II-06-008"
+      ]
+    },
+    {
+      "id": "ports",
+      "origin": [
+        0.05677,
+        0.01,
+        -0.00918
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "angleDeg": -110.0,
+      "partIds": [
+        "Z50II-02-008",
+        "Z50II-02-009"
+      ]
+    },
+    {
+      "id": "battery",
+      "origin": [
+        -0.02562,
+        -0.03934,
+        -0.0173
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "angleDeg": -96.0,
+      "partIds": [
+        "Z50II-02-007"
+      ]
+    }
+  ]
+}
